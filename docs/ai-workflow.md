@@ -74,8 +74,9 @@
   **terminal tab** and the statusline — centered in a `‹ NvSinner ▏myproject ›`
   mark on wide terminals (click it for the `:NvSinnerHelp` palette), or
   `󰉋 myproject` on the left under 120 columns — so a row of nvsinner tabs is
-  tellable apart at a glance. A subtle shimmer sweeps the statusline text every
-  few seconds. Two clickable icons at the left of the statusline: the terminal
+  tellable apart at a glance. With *Animations* on (`:NvSinnerMenu`, off by
+  default) a subtle shimmer sweeps the statusline text every few
+  seconds. Two clickable icons at the left of the statusline: the terminal
   toggles the bottom terminal (same as `<leader>t`) and the robot opens the
   agent cockpit (same as `<leader>xa`); the robot also shows how many AI
   columns are running (hidden ones included), and the bare icon means none. The name is the repo root, so it stays
@@ -96,8 +97,9 @@
   in code buffers and in the AI/terminal columns. Turn it off with the *Copy on
   select* row in `:NvSinnerMenu`. Keyboard selections (`v`…) are never copied.
 - **Dashboard wallpaper** — a fallen-angel image painted *behind* the start
-  screen, faded toward the theme background so the menu stays readable, and
-  floating gently up and down while the dashboard is open. It is on by default; hide it with `:NvSinnerWallpaper off` (no argument toggles) or the
+  screen, faded toward the theme background so the menu stays readable. It
+  is static unless *Animations* is on, which makes it float gently. It is
+  on by default; hide it with `:NvSinnerWallpaper off` (no argument toggles) or the
   *Wallpaper* row in `:NvSinnerMenu`. It needs nothing installed: the image ships
   as a small raw-pixel file that pure Lua resizes to the window, with no image
   protocol and no external process.

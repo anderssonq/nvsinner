@@ -148,8 +148,8 @@ feature painting under interactive chrome must pick a priority below it.
 ### Repaint after a host that clears every namespace
 
 `alpha.draw` runs `nvim_buf_clear_namespace(buf, -1, …)` — ALL namespaces —
-and rewrites its lines on start, redraw, resize and every version-spinner
-frame. `M.attach_alpha(alpha)` wraps the **`alpha.draw` field**; alpha's own
+and rewrites its lines on start, redraw, resize and when the version
+check resolves. `M.attach_alpha(alpha)` wraps the **`alpha.draw` field**; alpha's own
 autocmds look the field up at call time, so every path lands on the wrapper.
 For another host: find the one function every redraw goes through and wrap
 that field, idempotently (`alpha._nvsinner_wallpaper` guard).

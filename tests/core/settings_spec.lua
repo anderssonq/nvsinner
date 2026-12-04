@@ -301,9 +301,34 @@ describe("core.settings", function()
 			vim.g.minianimate_disable = nil
 		end)
 
-		it("defaults to the terminal's font and animations on", function()
+		it("defaults to the terminal's font and animations off", function()
 			assert.are.equal("terminal", settings.defaults.font_family)
-			assert.is_true(settings.defaults.animations)
+			assert.is_false(settings.defaults.animations)
+		end)
+
+		it("setup() with no settings file disables animations (the default reaches the flag)", function()
+			vim.g.minianimate_disable = nil
+			vim.g.nvsinner_animations_off_by_menu = nil
+			settings.setup({ file = vim.fn.tempname() })
+			assert.is_true(vim.g.minianimate_disable)
+			-- NvSinner set it, so the menu can turn animations on again.
+			settings.set("animations", true)
+			assert.is_nil(vim.g.minianimate_disable)
+		end)
+
+		it("setup() leaves the flag alone when the user persisted animations=on", function()
+			settings.set("animations", true)
+			vim.g.minianimate_disable = nil
+			vim.g.nvsinner_animations_off_by_menu = nil
+			settings.setup({ file = temp })
+			assert.is_nil(vim.g.minianimate_disable)
+		end)
+
+		it("setup() never overrides a flag the user set to false", function()
+			vim.g.minianimate_disable = false
+			vim.g.nvsinner_animations_off_by_menu = nil
+			settings.setup({ file = vim.fn.tempname() })
+			assert.is_false(vim.g.minianimate_disable)
 		end)
 
 		it("persists font_family, applies it and broadcasts NvSinnerSetting", function()

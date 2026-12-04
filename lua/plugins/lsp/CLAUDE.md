@@ -36,9 +36,8 @@
     duplicates the TypeScript client.
   - `mason-lspconfig` carries `ensure_installed = { "lua_ls", "vtsls",
     "vue_ls", "html", "pyright", "bashls", "jsonls", "yamlls", "cssls" }`,
-    so a fresh NvSinner install auto-installs them on first boot (it's
-    `event = "VeryLazy"` + depends on `mason.nvim` so the install fires even
-    on the dashboard). `automatic_enable = false` on purpose: **we** enable
+    so a fresh NvSinner install auto-installs them on first boot.
+    `automatic_enable = false` on purpose: **we** enable
     servers via `vim.lsp.enable` *after* the `"*"` config lands — otherwise
     mason-lspconfig could start a server before `on_attach` nils semantic
     tokens (below) and the `@lsp.*` repaint would come back. The
@@ -46,6 +45,32 @@
     (Rust) — are left out of `ensure_installed` and enabled individually only
     when `vim.fn.executable` sees their command. Installing one requires a
     restart before it becomes active.
+  - **mason-lspconfig and mason-tool-installer are lazy by "is anything
+    missing", not by event.** Neither has a startup event. A `User VeryLazy`
+    autocmd in each spec's `init` calls `core/mason-missing.lua`, which stats
+    `stdpath("data")/mason/packages/<pkg>` for the plugin's OWN packages and
+    loads it only if one is absent (a fresh install still auto-installs, even
+    from the dashboard; a complete one skips them;
+    the only loss is the lspconfig aliases `:Mason` shows beside package names). They also load on their
+    commands: `:LspInstall` / `:LspUninstall`, and `:MasonTools{Install,
+    InstallSync,Update,UpdateSync,Clean}`. `mason.nvim` stays `event =
+    "VeryLazy"` + `cmd = "Mason"`: its `setup()` puts `mason/bin` on PATH, which
+    terminals and AI CLIs opened from the dashboard need. `nvim-lspconfig` keeps
+    `mason.nvim` as a dependency (a file opened from the command line fires
+    `BufReadPre` before VeryLazy) but NOT mason-lspconfig — nothing in its
+    config uses it.
+    - `server_packages` (top of `lsp-config.lua`) maps server name -> Mason
+      package (`lua_ls` is `lua-language-server`). Add a server to
+      `ensure_installed` and to that table together;
+      `tests/plugins/mason_lazy_spec.lua` fails otherwise.
+    - mason-tool-installer's `run_on_start` only fires from its `plugin/` file
+      on `VimEnter`, which is long gone on a late load, so the VeryLazy hook
+      calls `run_on_start()` itself (only when it did the load, so a `:MasonTools*`
+      command never double-installs).
+    - `integrations = { ["mason-lspconfig"] = false }` in mason-tools.lua is
+      load-bearing: the default integration `pcall(require, "mason-lspconfig")`,
+      and lazy's module loader answers by loading the plugin. Our tool names
+      are already Mason names, so nothing is lost.
   - **LSP keymaps are global on purpose** (not LspAttach/buffer-local): the
     `vim.lsp.buf.*` calls no-op safely without a client and global maps keep
     which-key listings stable. `<leader>rn` = rename. The Neovim 0.11
@@ -67,10 +92,11 @@
   on PATH).
 - `mason-tools.lua` — `mason-tool-installer.nvim` auto-installs the none-ls
   binaries (`stylua`, `prettier`, `eslint_d`, `shfmt`) via Mason on first boot
-  (`event = "VeryLazy"`, same trigger as mason-lspconfig, so it fires even on
-  the dashboard). `auto_update = false` on purpose — package updates stay the
-  opt-in `:NvSinnerSync` path. `:MasonToolsInstall` retries a failed install;
-  `core/health.lua`'s hints point at it, with brew/npm as manual fallbacks.
+  (loaded only when one is missing — see the lazy note above).
+  `auto_update = false` on purpose — package
+  updates stay the opt-in `:NvSinnerSync` path. `:MasonToolsInstall` retries a
+  failed install; `core/health.lua`'s hints point at it, with brew/npm as manual
+  fallbacks.
 - `diagnostics.lua` — `tiny-inline-diagnostic.nvim`: rounded inline bubble for
   the cursor-line diagnostic. Owns `vim.diagnostic.config` (sets
   `virtual_text = false`, rounded floats, sign icons) — keep diagnostic UI

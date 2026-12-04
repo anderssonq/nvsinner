@@ -181,6 +181,34 @@ describe("core.carbon", function()
 		vim.cmd.colorscheme("carbon")
 	end)
 
+	it("cursor: near-black surfaces, keywords on the blue accent and never the error red", function()
+		local saved = vim.g.nvsinner_accent
+		vim.g.nvsinner_accent = "blue" -- the empty pack: the theme's own accent
+		vim.g.nvsinner_theme = "cursor"
+		vim.cmd.colorscheme("carbon")
+		local function hl(group)
+			return vim.api.nvim_get_hl(0, { name = group, link = false })
+		end
+		assert.are.equal("dark", carbon.background())
+		assert.are.equal(0x0a0a0a, hl("Normal").bg)
+		assert.are.equal(0xdbdbdb, hl("Normal").fg)
+		assert.are.equal(0x8fbfff, hl("Keyword").fg)
+		assert.are.equal(0xad90ff, hl("String").fg)
+		assert.are.equal(0xff7f7a, hl("DiagnosticError").fg)
+		vim.g.nvsinner_accent = saved
+		vim.g.nvsinner_theme = nil
+		vim.cmd.colorscheme("carbon")
+	end)
+
+	it("cursor follows ayu-dark in the cycle, inside the dark group", function()
+		local at = {}
+		for i, name in ipairs(carbon.theme_names) do
+			at[name] = i
+		end
+		assert.are.equal(at["ayu-dark"] + 1, at.cursor)
+		assert.are.equal("dark", carbon.themes.cursor.variant)
+	end)
+
 	-- On a light background the fg ramp walks toward black, so base03 (muted
 	-- comments) must stay LIGHTER than base04 (body text) and base05/base06
 	-- darker — the inverse of the dark contract. Getting this backwards is how

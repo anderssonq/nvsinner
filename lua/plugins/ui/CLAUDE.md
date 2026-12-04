@@ -17,8 +17,10 @@ a role. Full theme docs: `lua/core/CLAUDE.md` §Theme.
   (`lua/core/version.lua`). **It no longer rotates a random dev quote; that
   was removed on request, so don't bring it back.** `footer.val` is a
   **function** re-resolved on every draw. It shows:
-  - a spinner while the once-per-session check runs (a self-stopping
-    `vim.uv` timer drives `alpha.redraw()`);
+  - a **static** "checking for updates…" line while the once-per-session
+    check runs. There is deliberately no spinner/timer: it redrew the whole
+    dashboard every 120 ms. The resolution redraws once through
+    `core.version.on_change` → `alpha.redraw()`;
   - the `:NvSinnerUpdate` prompt (`NvSinnerUpdateAvail`, `base10` attention)
     when an update is available;
   - an empty line otherwise. When current, the separate muted "up to date"
@@ -133,14 +135,20 @@ a role. Full theme docs: `lua/core/CLAUDE.md` §Theme.
   separate header row. Only the header is folded; a multi-line message keeps
   its extra lines.
 - `mini-animate.lua` — `mini.animate`: eases window open/close/resize + a
-  short cursor trail. The layout panels SLIDE in via `lua/core/slide.lua`
-  instead; the `open.winconfig` / `resize.subresize` predicates read
+  short cursor trail. Resize/open/close run **80 ms** (matching
+  `core/slide.lua`), the cursor trail 90 ms. Animations are **off by default**:
+  `core/settings.lua` seeds `vim.g.minianimate_disable`, and the
+  `:NvSinnerMenu` "Animations" row turns them on. The layout panels SLIDE in via
+  `lua/core/slide.lua` instead; the `open.winconfig` / `resize.subresize` predicates read
   `slide.busy()` so mini never animates a sliding panel twice. **Scroll is
   disabled here** — that's `neoscroll`'s job (`smooth-scroll.lua`); don't
   enable both.
 - `smooth-scroll.lua` — `neoscroll.nvim`, the **single** scroll owner (FA-17).
-  It maps only `<PageUp>` / `<PageDown>`: `setup()` is deliberately never
-  called, so neoscroll's default `<C-d>`/`<C-u>`/`<C-f>`/`zz`… set is never
+  It maps only `<PageUp>` / `<PageDown>`, as lazy `keys` entries carrying the
+  mapping functions (one definition; the plugin loads on the first press, not
+  `VeryLazy`). Never add `opts`/`config`/`main`: lazy would call `setup()`.
+  `setup()` is deliberately never called (`require("neoscroll")` seeds its own
+  defaults, so `scroll()` works unconfigured), so neoscroll's default `<C-d>`/`<C-u>`/`<C-f>`/`zz`… set is never
   installed and those keys stay native. The step is a **window fraction**, not
   a line count — `STEP = 0.25`, and `STEP_BY_FILETYPE["neo-tree"] = 0.15`
   because a file list is scanned row by row — so a page scales with the split
@@ -151,7 +159,7 @@ a role. Full theme docs: `lua/core/CLAUDE.md` §Theme.
   The neo-tree step lives in a filetype table on the global map, **not** a
   buffer-local override — neo-tree binds nothing to these keys (its stock
   `<C-f>`/`<C-b>` scroll the *preview*), and a table lookup avoids racing this
-  spec's own `VeryLazy` load.
+  spec's own lazy load.
   Two things that look like the step size but aren't: the cursor settling on
   window row 7 is `scrolloff = 6` (`core/options.lua`) — neoscroll pins the
   cursor to `scrolloff + 1` for the whole animation, so the first press off the

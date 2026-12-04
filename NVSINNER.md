@@ -30,8 +30,9 @@ This creates `~/.config/nvsinner`, `~/.local/share/nvsinner`,
 
 1. ✅ **Auto-install LSP servers from Mason on first boot.**
    Done — `lsp-config.lua` auto-installs the core servers, including the Vue 3
-   hybrid pair (`vtsls` + `vue_ls`), through `mason-lspconfig` (`event =
-   "VeryLazy"`, depends on `mason.nvim`, `automatic_enable = false`). No manual
+   hybrid pair (`vtsls` + `vue_ls`), through `mason-lspconfig` (loaded
+   after VeryLazy only when a server package is missing, depends on
+   `mason.nvim`, `automatic_enable = false`). No manual
    `:MasonInstall` for the core servers.
 2. ✅ **Branding.** Dashboard logo + footer already spell "NvSinner"
    ([dashboard.lua](lua/plugins/ui/dashboard.lua)); [README.md](README.md) title
@@ -61,7 +62,8 @@ This creates `~/.config/nvsinner`, `~/.local/share/nvsinner`,
    toast. README documents Health check + Uninstalling.
 8. ✅ **Mason-managed formatters.** A new
    [lua/plugins/lsp/mason-tools.lua](lua/plugins/lsp/mason-tools.lua)
-   (`mason-tool-installer.nvim`, `event = "VeryLazy"` like `mason-lspconfig`)
+   (`mason-tool-installer.nvim`, loaded only when a tool is missing, like
+   `mason-lspconfig`)
    auto-installs `stylua`, `prettier`, and `eslint_d` via Mason on first boot —
    no manual `npm i -g` / `brew install` for formatting. `auto_update = false`
    on purpose: package updates stay the opt-in `:NvSinnerSync` path.

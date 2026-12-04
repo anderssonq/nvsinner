@@ -224,6 +224,10 @@ end
 
 M._running = false
 
+M._headless = function()
+	return #vim.api.nvim_list_uis() == 0
+end
+
 local rest, begin_sweep
 
 local function tick()
@@ -258,9 +262,10 @@ function begin_sweep()
 end
 
 --- Start the shimmer loop. No-op headless (the suite and the installer's
---- headless boot never run timers) and when already running.
+--- headless boot never run timers), when already running, and while
+--- vim.g.minianimate_disable is set (the :NvSinnerMenu "Animations" switch).
 function M.start()
-	if M._running or #vim.api.nvim_list_uis() == 0 then
+	if M._running or vim.g.minianimate_disable or M._headless() then
 		return
 	end
 	-- Anchored on the module table so luv cannot GC an active handle.
@@ -291,5 +296,21 @@ local aug = vim.api.nvim_create_augroup("NvStatusMark", { clear = true })
 vim.api.nvim_create_autocmd("FocusLost", { group = aug, callback = M.stop })
 vim.api.nvim_create_autocmd("FocusGained", { group = aug, callback = M.start })
 vim.api.nvim_create_autocmd("VimLeavePre", { group = aug, callback = M.stop })
+-- The Animations switch, live. Read the flag, not the event's value: a flag the
+-- user set themselves outlives the menu row.
+vim.api.nvim_create_autocmd("User", {
+	group = aug,
+	pattern = "NvSinnerSetting",
+	callback = function(ev)
+		if not (ev.data and ev.data.key == "animations") then
+			return
+		end
+		if vim.g.minianimate_disable then
+			M.stop()
+		else
+			M.start()
+		end
+	end,
+})
 
 return M

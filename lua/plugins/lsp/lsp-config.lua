@@ -1,6 +1,25 @@
+-- Language server name -> Mason package name. The two differ (lua_ls is
+-- lua-language-server), and the lazy check in core/mason-missing.lua stats
+-- package directories. Keep in step with ensure_installed below; the test in
+-- tests/plugins/mason_lazy_spec.lua fails when a server has no package here.
+local server_packages = {
+	lua_ls = "lua-language-server",
+	vtsls = "vtsls",
+	vue_ls = "vue-language-server",
+	html = "html-lsp",
+	pyright = "pyright",
+	bashls = "bash-language-server",
+	jsonls = "json-lsp",
+	yamlls = "yaml-language-server",
+	cssls = "css-lsp",
+}
+
 return {
 	{
 		"williamboman/mason.nvim",
+		-- VeryLazy, not on-demand: setup() prepends mason/bin to PATH, which
+		-- terminals and AI CLIs opened from the dashboard rely on.
+		event = "VeryLazy",
 		cmd = "Mason",
 		config = function()
 			require("mason").setup()
@@ -8,12 +27,25 @@ return {
 	},
 	{
 		"williamboman/mason-lspconfig.nvim",
-		-- Defer just past startup so a fresh install still auto-installs the
-		-- servers (ensure_installed) even when you land on the dashboard with no
-		-- file open (VeryLazy fires after UI). mason must be set up first, hence
-		-- the explicit dependency.
-		event = "VeryLazy",
+		-- No startup event: after VeryLazy the init below loads it only when a
+		-- server package is missing, so a fresh install still auto-installs
+		-- (even on the dashboard with no file open) and a complete one skips
+		-- it (the only loss: :Mason stops showing lspconfig aliases such as
+		-- lua_ls beside the package name). Also loads on its own commands. mason must be set up first,
+		-- hence the explicit dependency.
+		cmd = { "LspInstall", "LspUninstall" },
 		dependencies = { "williamboman/mason.nvim" },
+		init = function()
+			vim.api.nvim_create_autocmd("User", {
+				pattern = "VeryLazy",
+				once = true,
+				callback = function()
+					require("core.mason-missing").load_missing({
+						{ plugin = "mason-lspconfig.nvim", packages = vim.tbl_values(server_packages) },
+					})
+				end,
+			})
+		end,
 		config = function()
 			require("mason-lspconfig").setup({
 				-- First-boot auto-install (the distro should need no manual
@@ -48,8 +80,10 @@ return {
 		-- Lazy: the LSP client only needs to start when a real file is opened.
 		event = { "BufReadPre", "BufNewFile" },
 		dependencies = {
+			-- A file opened from the command line fires BufReadPre before
+			-- VeryLazy; mason.nvim must have put mason/bin on PATH by then.
+			-- mason-lspconfig is NOT needed here (servers are enabled below).
 			"williamboman/mason.nvim",
-			"williamboman/mason-lspconfig.nvim",
 			"hrsh7th/cmp-nvim-lsp",
 		},
 		config = function()
