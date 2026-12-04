@@ -304,7 +304,7 @@ definition.
 | `cmp_luasnip` | 98d9cb5 (2024-11-04) | **at upstream HEAD** |
 | `mason.nvim` | 2a6940a | **at upstream HEAD** |
 | `telescope.nvim` | tag 0.1.8 | **behind — v0.2.2 exists** |
-| `mason-lspconfig.nvim` | 47059d7 | **behind — ~2 months of default-branch drift** |
+| `mason-lspconfig.nvim` | 47059d7 | **behind — ~2 months of default-branch drift** (bumped 2026-12-04) |
 
 Two lessons, both cheap to re-run:
 
@@ -317,6 +317,24 @@ Two lessons, both cheap to re-run:
    minor jump on the most-used UI in the editor, drags `telescope-ui-select`, and
    telescope is a Wave 3 replacement target. mason-lspconfig is two months of branch
    drift with no reported problem. Each deserves its own change and its own testing.
+
+**Update of 2026-12-04: 17 plugins moved, three held back.** Lesson 2 no longer
+covers mason-lspconfig: it moved in that batch. Check each reason below again
+before bumping a held plugin. `:NvSinnerSync` floats all three, so read the
+lockfile diff after a sync.
+
+- `nvim-cmp` stays at a1d5048. Since 2ffe79f (#2219) it ignores a typed character
+  unless the cursor is one byte past its last known position, so with autopairs
+  `f().` opens no menu (reproduced with lua_ls at fe29aba).
+- `neo-tree.nvim` stays at ebd6676. At 1a14083 the second open of the sidebar took
+  twice as long (median 14 → 28 ms, 12 interleaved runs; 13 ms with only neo-tree
+  put back).
+- `leap.nvim` stays at d7f8ee6. Newer versions draw labels on top of the match
+  (f254d84) and preview them only at word boundaries (57dff92). Moving it is a
+  visual choice: set `offset_labels` and `preview` to keep today's look.
+
+A smoke test that only checks "the plugin loaded" misses this kind of break: type
+real keys (`f().` must open the menu).
 
 Re-run the audit with:
 
