@@ -672,6 +672,38 @@ M.ayu_dark = {
 	diff_delete = "#351e22",
 }
 
+-- "cursor" — based on the surfaces of "Cursor Dark High Contrast", a theme
+-- bundled with the Cursor editor: near-black bg, neutral grays. One deliberate
+-- difference: Cursor paints keywords salmon, but here keywords share base09 with
+-- the UI accent (blue), because salmon would read as an error next to base10.
+M.cursor = {
+	base00 = "#0a0a0a", -- editor bg
+	base01 = "#1c1c1c", -- panels
+	base02 = "#2b2b2b", -- selection
+	base03 = "#979797", -- comments
+	base04 = "#dbdbdb", -- body text
+	base05 = "#f5f5f5", -- strong text
+	base06 = "#ffffff", -- the white extreme: delimiters
+	base07 = "#80d1c1", -- teal
+	base08 = "#ff8750", -- orange: functions
+	base09 = "#8fbfff", -- blue: keywords/types — the identity accent
+	base10 = "#ff7f7a", -- red: errors/attention
+	base11 = "#71aeff", -- vivid blue: terminal-mode
+	base12 = "#ffaccb", -- pink: insert-mode block, busy chip
+	base13 = "#73d697", -- green
+	base14 = "#ad90ff", -- violet: strings
+	base15 = "#accfff", -- pale blue: numbers, companion of base09
+	blend = "#070707",
+	shade = "#040404",
+	backdrop = "#000000",
+	lift = "#131313",
+	none = "NONE",
+	diff_add = "#0e2519",
+	diff_change = "#131e2c",
+	diff_text = "#1e3553",
+	diff_delete = "#401f1e",
+}
+
 -- "catppuccin-latte" — Catppuccin's light flavour. The fg ramp inverts
 -- (base03 lightest → base06 darkest). Accents are darkened one step from the
 -- pastel Latte values (sky, sapphire, peach, green) so the solid mode chips
@@ -820,6 +852,7 @@ M.themes = {
 	["solarized-dark"] = { palette = "solarized_dark", variant = "dark" },
 	["github-dark"] = { palette = "github_dark", variant = "dark" },
 	["ayu-dark"] = { palette = "ayu_dark", variant = "dark" },
+	cursor = { palette = "cursor", variant = "dark" },
 	-- light
 	["carbon-light"] = { palette = "light", variant = "light" },
 	["tokyonight-day"] = { palette = "tokyonight_day", variant = "light" },
@@ -867,6 +900,7 @@ M.theme_names = {
 	"solarized-dark",
 	"github-dark",
 	"ayu-dark",
+	"cursor",
 	"carbon-light",
 	"tokyonight-day",
 	"everforest-light",

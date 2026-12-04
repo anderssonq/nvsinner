@@ -713,6 +713,9 @@ editing.
   first, then light, so cycling with `h`/`l` does not flash the background
   back and forth) — `tests/core/menu_spec.lua` pins `carbon`/`onedark` as the
   first two entries of the cycle.
+- **`cursor` is not a one-to-one port.** Its surfaces are those of Cursor's
+  bundled "Cursor Dark High Contrast", but keywords use the shared blue `base09`
+  instead of Cursor's salmon, which would read as an error next to `base10`.
 - **Retired theme names resolve, they do not break** — `M.theme_aliases` maps
   the nine invented names the themes originally shipped under
   (`moon`→`carbon-light`, `onedusk`→`onedark`, `mocha`→`catppuccin-mocha`,
