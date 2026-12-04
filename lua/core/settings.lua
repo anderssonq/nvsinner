@@ -29,7 +29,10 @@
 --   * wallpaper_on → the dashboard wallpaper on/off (lua/core/wallpaper.lua)
 --   * copy_on_select → mouse selections land in the system clipboard (lua/core/copy-on-select.lua)
 --   * font_family → "terminal" (leave the font alone) | a bundled family; the list is core.font.FAMILIES (Ghostty/Neovide only)
---   * animations → panel slide + mini.animate on/off: off sets vim.g.minianimate_disable (lua/core/slide.lua reads the same flag)
+--   * animations → ALL decorative motion on/off, off by default: the panel slide (lua/core/slide.lua), mini.animate,
+--     the dashboard wallpaper's float (lua/core/wallpaper.lua) and the statusline shimmer (lua/core/statusmark.lua).
+--     Off sets vim.g.minianimate_disable, the one flag they all read. The agent activity spinner is information, not
+--     decoration, so it ignores this switch.
 --   * image_preview → how an opened image shows: "inline" (half-block paint in the buffer) | "quicklook" (lua/core/image-open.lua)
 -- Every M.set fires `User NvSinnerSetting` (data = { key, value }) so lazy
 -- specs can react without requiring this module eagerly.
@@ -60,7 +63,7 @@ M.defaults = {
 	copy_on_select = true, -- herdr-style: a mouse selection is copied to the + register on release
 	image_preview = "inline", -- opened images: "inline" (painted in the buffer, macOS sips) | "quicklook" (placeholder + Quick Look)
 	font_family = "terminal", -- "terminal" (NvSinner leaves the font alone) | a member of core.font.FAMILIES
-	animations = true, -- panel slide + mini.animate; off sets vim.g.minianimate_disable
+	animations = false, -- decorative motion (slide, mini.animate, wallpaper float, shimmer); off sets vim.g.minianimate_disable
 }
 
 local legacy_file = vim.fn.stdpath("data") .. "/nvsinner-settings.json" -- pre-settings/ location
@@ -241,8 +244,10 @@ local apply = {
 			require("core.font").apply(v)
 		end)
 	end,
-	-- mini.animate and core/slide.lua both honor this global flag; nil (not
-	-- false) when on, so the flag is truly unset like a stock session.
+	-- Every decorative animation honors this global flag; nil (not false) when
+	-- on, so the flag is truly unset like a stock session. The slide and
+	-- mini.animate read it per animation; the two loops (wallpaper, statusmark)
+	-- stop or restart on the `User NvSinnerSetting` event M.set fires afterwards.
 	animations = function(v)
 		if not v then
 			if vim.g.minianimate_disable == nil then
@@ -300,7 +305,7 @@ function M.setup(opts)
 	seed_flag("nvsinner_variables", "NVSINNER_VARIABLES", data.variables)
 	seed_flag("nvsinner_strings", "NVSINNER_STRINGS", data.strings)
 	seed_flag("nvsinner_functions", "NVSINNER_FUNCTIONS", data.functions)
-	-- Animations: the persisted "off" lands before any panel can open. Never
+	-- Animations: "off" (the default) lands before any panel can open. Never
 	-- overrides a flag the user already set in their own config.
 	if data.animations == false then
 		apply.animations(false)

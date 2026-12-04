@@ -177,4 +177,73 @@ describe("core.statusmark", function()
 		mark.start()
 		assert.is_false(mark._running)
 	end)
+
+	-- The Animations switch (vim.g.minianimate_disable). A fake UI lets the real
+	-- timer run. The event is fired by hand, the way core/settings fires it after
+	-- its applier moved the flag: requiring core.settings here would seed the
+	-- palette flags from the user's real file.
+	describe("the Animations switch", function()
+		local saved_headless, saved_flag
+
+		before_each(function()
+			saved_headless, saved_flag = mark._headless, vim.g.minianimate_disable
+			mark._headless = function()
+				return false
+			end
+			vim.g.minianimate_disable = nil
+		end)
+
+		after_each(function()
+			mark._reset()
+			mark._headless = saved_headless
+			vim.g.minianimate_disable = saved_flag
+		end)
+
+		local function ticking()
+			return mark._timer ~= nil and mark._timer:is_active()
+		end
+
+		local function switch(on, key)
+			vim.g.minianimate_disable = not on and true or nil
+			vim.api.nvim_exec_autocmds("User", {
+				pattern = "NvSinnerSetting",
+				data = { key = key or "animations", value = on },
+			})
+		end
+
+		it("on: start() runs the loop", function()
+			mark.start()
+			assert.is_true(mark._running)
+			assert.is_true(ticking())
+		end)
+
+		it("off: neither start() nor FocusGained runs the loop", function()
+			vim.g.minianimate_disable = true
+			mark.start()
+			vim.api.nvim_exec_autocmds("FocusGained", {})
+			assert.is_false(mark._running)
+			assert.is_false(ticking())
+		end)
+
+		it("switching off live stops the loop and rests; on restarts it", function()
+			mark.fmt(1)(string.rep("a", 20))
+			mark.start()
+			mark._sweep_t0 = vim.uv.now() - t_at(10) -- mid-sweep
+			assert.is_true(#groups_of(mark.seg(1)) > 1)
+
+			switch(false)
+			assert.is_false(ticking())
+			assert.are.same({ mark.group(1) }, groups_of(mark.seg(1)))
+
+			switch(true)
+			assert.is_true(mark._running)
+			assert.is_true(ticking())
+		end)
+
+		it("ignores other settings", function()
+			mark.start()
+			switch(false, "tree_side")
+			assert.is_true(ticking())
+		end)
+	end)
 end)

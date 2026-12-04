@@ -78,7 +78,7 @@ return {
 			-- Hover "pill" on the focused menu item (panel lift + brighter text).
 			vim.api.nvim_set_hl(0, "NvSinnerHover", { fg = c.base05, bg = c.base02, bold = true })
 			-- Version-check footer states (core/version.lua): muted for the
-			-- spinner + "up to date" line (NvSinnerAttrib tone), the attention
+			-- "checking" + "up to date" lines (NvSinnerAttrib tone), the attention
 			-- accent for the update prompt.
 			vim.api.nvim_set_hl(0, "NvSinnerVersion", { fg = c.base03, italic = true })
 			vim.api.nvim_set_hl(0, "NvSinnerUpdateAvail", { fg = c.base10, italic = true })
@@ -122,15 +122,11 @@ return {
 
 		-- ── Footer ───────────────────────────────────────────────────────────
 		-- The footer line is the version-check surface (core/version.lua): a
-		-- spinner while the once-per-session check is in flight, the
+		-- static "checking" line while the once-per-session check is in flight
+		-- (no timer: animating it redrew the whole dashboard every 120 ms), the
 		-- :NvSinnerUpdate prompt when an update is available, and an empty line
 		-- otherwise (the separate "up to date" element below covers "latest").
 		-- It used to rotate a random dev quote here; removed on request.
-
-		local SPIN = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
-		-- Anchored via the footer.val closure (held by alpha's config for the
-		-- session), so luv can't GC an active timer handle.
-		local spin = { frame = 1, timer = nil }
 
 		local function any_alpha_win()
 			for _, w in ipairs(vim.api.nvim_list_wins()) do
@@ -139,38 +135,6 @@ return {
 				end
 			end
 			return false
-		end
-
-		local function stop_spinner() -- idempotent
-			if spin.timer then
-				pcall(function()
-					spin.timer:stop()
-					spin.timer:close()
-				end)
-				spin.timer = nil
-			end
-		end
-
-		-- Animate the "checking" line; self-stops once the check resolves or
-		-- the dashboard closes (the resolution redraw arrives via on_change
-		-- below, so the last tick never paints a stale frame).
-		local function ensure_spinner()
-			if spin.timer then
-				return
-			end
-			spin.timer = vim.uv.new_timer()
-			spin.timer:start(
-				120,
-				120,
-				vim.schedule_wrap(function()
-					if require("core.version").status() ~= "checking" or not any_alpha_win() then
-						stop_spinner()
-						return
-					end
-					spin.frame = spin.frame % #SPIN + 1
-					pcall(require("alpha").redraw)
-				end)
-			)
 		end
 
 		-- Per-line highlights with explicit byte ends (same idiom as the header
@@ -195,8 +159,7 @@ return {
 			local st = v.status()
 			local rows
 			if st == "checking" then
-				ensure_spinner()
-				rows = { { "NvSinnerVersion", SPIN[spin.frame] .. "  checking for updates…" } }
+				rows = { { "NvSinnerVersion", "checking for updates…" } }
 			elseif st == "outdated" then
 				rows = {
 					{

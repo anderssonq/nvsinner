@@ -241,6 +241,118 @@ describe("core.wallpaper", function()
 		end)
 	end)
 
+	-- The Animations switch (vim.g.minianimate_disable) gates the float's loop,
+	-- never the picture. A fake UI lets the real timer run here.
+	describe("the Animations switch", function()
+		local saved_headless, saved_flag, saved_mark
+
+		before_each(function()
+			saved_headless = wallpaper._headless
+			saved_flag = vim.g.minianimate_disable
+			saved_mark = vim.g.nvsinner_animations_off_by_menu
+			wallpaper._headless = function()
+				return false
+			end
+			vim.g.minianimate_disable = nil
+			vim.g.nvsinner_animations_off_by_menu = nil
+			vim.bo[buf].filetype = "alpha"
+		end)
+
+		after_each(function()
+			wallpaper._reset()
+			wallpaper._headless = saved_headless
+			vim.g.minianimate_disable = saved_flag
+			vim.g.nvsinner_animations_off_by_menu = saved_mark
+		end)
+
+		local function ticking()
+			return wallpaper._timer ~= nil and wallpaper._timer:is_active()
+		end
+
+		it("on: painting the dashboard starts the loop", function()
+			wallpaper.paint(win, buf)
+			assert.is_true(wallpaper._running)
+			assert.is_true(ticking())
+		end)
+
+		it("off: the image is painted, at rest, and no timer runs", function()
+			vim.g.minianimate_disable = true
+			wallpaper.paint(win, buf)
+			assert.is_true(#marks() > 0)
+			assert.are.equal(0, wallpaper.off)
+			assert.is_falsy(wallpaper._running)
+			assert.is_false(ticking())
+		end)
+
+		it("off: FocusGained does not restart the loop; on: it does", function()
+			wallpaper.paint(win, buf)
+			vim.api.nvim_exec_autocmds("FocusLost", {})
+			vim.g.minianimate_disable = true
+			vim.api.nvim_exec_autocmds("FocusGained", {})
+			assert.is_false(ticking())
+			vim.g.minianimate_disable = nil
+			vim.api.nvim_exec_autocmds("FocusGained", {})
+			assert.is_true(ticking())
+		end)
+
+		it("switching off live stops the loop and settles on the rest frame", function()
+			-- Extmark ids move on a repaint; what is drawn is the rest.
+			local function drawn()
+				return vim.tbl_map(function(m)
+					return { m[2], m[3], m[4] }
+				end, marks())
+			end
+			wallpaper.paint(win, buf)
+			local rest = drawn()
+			wallpaper._t0 = 0
+			wallpaper.tick(wallpaper.FLOAT_MS / 4)
+			assert.are.equal(wallpaper.FLOAT_PX, wallpaper.off)
+			assert.are_not.same(rest, drawn())
+
+			settings.set("animations", false)
+			assert.is_false(ticking())
+			assert.are.equal(0, wallpaper.off)
+			assert.are.same(rest, drawn())
+		end)
+
+		it("a frame already queued when the loop stops never repaints", function()
+			wallpaper.paint(win, buf)
+			wallpaper._t0 = vim.uv.now() - wallpaper.FLOAT_MS / 4 -- next frame: full offset
+			-- Let the timer fire inside uv without running scheduled callbacks.
+			vim.uv.sleep(wallpaper.FRAME_MS + 20)
+			vim.uv.run("nowait")
+			settings.set("animations", false)
+			vim.wait(50)
+			assert.are.equal(0, wallpaper.off)
+		end)
+
+		it("switching on live starts the loop only with a dashboard to animate", function()
+			settings.set("animations", false)
+			wallpaper.paint(win, buf)
+			assert.is_false(ticking())
+			settings.set("animations", true)
+			assert.is_true(ticking())
+
+			settings.set("animations", false)
+			vim.bo[buf].filetype = ""
+			settings.set("animations", true)
+			assert.is_false(ticking())
+		end)
+
+		it("switching on keeps a flag the user set themselves, so the loop stays off", function()
+			vim.g.minianimate_disable = true
+			wallpaper.paint(win, buf)
+			settings.set("animations", true)
+			assert.is_false(ticking())
+		end)
+
+		it("ignores other settings", function()
+			wallpaper.paint(win, buf)
+			settings.set("tree_side", "right")
+			assert.is_true(ticking())
+		end)
+	end)
+
 	describe("attach_alpha", function()
 		it("repaints after every draw, once wrapped", function()
 			local calls = 0

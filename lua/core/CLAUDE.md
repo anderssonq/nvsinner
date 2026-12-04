@@ -886,6 +886,12 @@ only exists when lualine does); layout/centring notes live in
   there are zero wakeups between sweeps. `REST_MS = 0` makes it continuous. A
   frame is skipped while `mode() == "c"`. `FocusLost` stops the loop,
   `FocusGained` restarts it. The handle is anchored on `M._timer`.
+- **Off by default, with the *Animations* setting.** `M.start()` does nothing
+  while `vim.g.minianimate_disable` is truthy, so neither lualine's call nor
+  `FocusGained` starts a timer; the bar stays on its rest frame. The module
+  listens to `User NvSinnerSetting` (key `animations`) and follows the **flag**,
+  not the event's value: off stops and rests, on starts. `ai-activity.lua`'s
+  spinner is information, not decoration, and ignores this switch.
 - **Measured in a real PTY** (160 columns): the bright cells walked from the
   branch (col 13) to the progress text (col 158) across sweeps; repaints keep
   flowing with focus inside a terminal; `seg()` is called **zero** times once
@@ -894,8 +900,9 @@ only exists when lualine does); layout/centring notes live in
 - **`M.MIN_COLUMNS` (120) is shared with lualine** — the mark's `cond` and the
   left-hand project component's inverse `cond` both read it, so the project name
   shows exactly once at any width.
-- `M.start()` is a no-op headless (`#nvim_list_uis() == 0`, the `health.lua`/
-  `version.lua` bail), so the suite never runs the timer. Seams: `M._levels`,
+- `M.start()` is a no-op headless (`M._headless`, the `health.lua`/
+  `version.lua` bail); only the Animations-switch specs stub that seam to run the
+  timer. Seams: `M._headless`, `M._levels`,
   `M.sweep_ms`, `M.fmt`/`M.expr`/`M.seg`, `M._segs`, `M._sweep_t0`, `M.group`,
   `M.click`, `M._reset()`. Spec: `tests/core/statusmark_spec.lua`.
 
@@ -2085,7 +2092,7 @@ and the menu row can never disagree (the `<leader>lh` / `inlay_hints` pattern).
 ## Panel slide-in — `slide.lua` (required on demand, NOT from init.lua)
 
 - `slide.open(win, "width"|"height", opts?)` grows a freshly opened split
-  from 1 cell to its target over `DURATION` = 120 ms, ease-out cubic, one
+  from 1 cell to its target over `DURATION` = 80 ms, ease-out cubic, one
   `vim.uv` timer at 15 ms frames, pinned in the module's `active` table (FA-05)
   and stopped + closed on finish. `opts` is `{ target = n, on_done = fn(win) }`
   (a bare number is the target; default target = the current size — call it
@@ -2141,7 +2148,7 @@ and the menu row can never disagree (the `<leader>lh` / `inlay_hints` pattern).
     `on_done` waits for it. A terminal wiped mid-slide (`<leader>jc`, the
     cockpit's `d`, `:bd!`) closes its placeholder column instead of leaving it
     ownerless.
-  - Keys typed during the 120 ms land in the placeholder, not the CLI
+  - Keys typed during the slide land in the placeholder, not the CLI
     (accepted).
 - **`on_done(win)`** runs once when the slide ends with the window still
   valid (normal finish, interruption, stop/replacement), after a held terminal
@@ -2163,7 +2170,7 @@ and the menu row can never disagree (the `<leader>lh` / `inlay_hints` pattern).
   carries on from that floor. Reading it as foreign once put a terminal back
   at 20 columns (PTY 50 → 20, rows cut).
 - **Off** (instant, full size) when `vim.g.minianimate_disable` (the
-  :NvSinnerMenu "Animations" row — slide only READS it) or
+  :NvSinnerMenu "Animations" row, off by default — slide only READS it) or
   `b:minianimate_disable` is truthy, when mini.animate is not loaded, and with
   no UI attached (headless — every other spec stays deterministic).
 - **No double animation**: `busy(win)` / `busy()` are read by
@@ -2239,14 +2246,22 @@ built-ins. Don't reintroduce them without asking.
   (every namespace) and rewrites the lines. So `M.attach_alpha(alpha)` (called
   from `dashboard.lua`) wraps the **`alpha.draw` field**. Alpha's own start,
   redraw and resize autocmds look the field up at call time, so all of them
-  land on the wrapper, and so do the version spinner's redraws.
+  land on the wrapper, and so do the version check's redraws.
 - **Lua `and/or` trap, hit twice here.** `ok and s.get(k) or nil` turns a
   `false` setting into `nil`, and `transparent(x) and nil or x` always yields
   `x`. Both were caught by the spec; keep the plain `if` forms.
-- **The float.** While a dashboard is on screen the angel hovers in place: a
-  sine of `M.FLOAT_PX` pixel rows over `M.FLOAT_MS`, sampled every
-  `M.FRAME_MS`. It is part of the wallpaper, not a second knob — `off` stops
-  both.
+- **The float.** With the *Animations* setting on (it is off by default), the
+  angel hovers in place while a dashboard is on screen: a sine of `M.FLOAT_PX`
+  pixel rows over `M.FLOAT_MS`, sampled every `M.FRAME_MS`. Switching the
+  wallpaper off stops it too.
+  - **Animations off = a still picture.** `M.start()` does nothing while
+    `vim.g.minianimate_disable` is truthy, so `M.paint` paints once and neither
+    it nor `FocusGained` starts a timer. `User NvSinnerSetting` (key
+    `animations`) applies a change live, reading the **flag**, not the event's
+    value: off stops the loop, resets `M.off` to 0 and repaints; on restarts it
+    if a dashboard is on screen. The timer callback checks `M._running`, because
+    a frame already queued by `schedule_wrap` would otherwise run after the stop
+    and leave the picture shifted.
   - **Resample once, re-pair per frame.** `M.pixels` (the cover-fit bilinear
     resample) is memoized per window size; `M.frame(px, cols, rows, off)` only
     picks which two pixel rows fill each `▄` cell. One pixel row is half a cell,
@@ -2255,7 +2270,7 @@ built-ins. Don't reintroduce them without asking.
     repeat the edge row, so a figure the canvas crops never opens a band.
   - **A tick repaints only when the integer offset changes** (a few times per
     cycle), and paints at `M.off` — `M.paint` uses it too, so alpha's own
-    redraws (the version spinner) never snap the float back to rest.
+    redraws (the version check) never snap the float back to rest.
   - **The timer is gated like statusmark's**: started from `M.paint`, never
     headless (`M._headless`), stopped by the first tick that finds no `alpha`
     window in the current tab or the setting off, and by `FocusLost`
@@ -2283,7 +2298,7 @@ Behind two `:NvSinnerMenu` rows: *Font* (`font_family`: `"terminal"` default | t
 families, both in `fonts/`; the one list is `core.font.FAMILIES`, which the menu
 row reads — `M.valid()` refuses anything else in `apply()` and `render()`, so a
 hand-edited JSON value can never inject Ghostty keys) and
-*Animations* (`animations`, default on). `core/settings` requires `core.font`
+*Animations* (`animations`, default off). `core/settings` requires `core.font`
 lazily from the `font_family` applier and, at boot, from `M.boot(family)`
 (passed the value, because requiring settings back would recurse).
 
@@ -2313,4 +2328,8 @@ INCLUDING file — and compared with `owned_file()`; commented lines ignored) it
 - **Animations** has no module: the applier sets `vim.g.minianimate_disable =
   true` (off) and records `vim.g.nvsinner_animations_off_by_menu`; on clears the
   flag ONLY when NvSinner set it, so a user's own `minianimate_disable = true`
-  survives. `setup()` seeds it at boot unless the user already set the flag. mini.animate and `core/slide.lua` both read it.
+  survives. `setup()` seeds it at boot unless the user already set the flag, and
+  because the default is off, a session with no settings file gets it too. It
+  covers all decorative motion: mini.animate, `core/slide.lua`, the
+  `core/wallpaper.lua` float and the `core/statusmark.lua` shimmer all read it
+  (the last two also listen to `User NvSinnerSetting`, since they own a loop).

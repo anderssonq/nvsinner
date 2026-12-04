@@ -1,8 +1,9 @@
 -- ─── Dashboard wallpaper ─────────────────────────────────────────────────────
 -- One image painted BEHIND the alpha start screen (lua/plugins/ui/dashboard.lua),
--- on by default, gently floating while the dashboard is on screen (see *The
--- float* below). The only knob is on/off: the `wallpaper_on` setting, the
--- *Wallpaper* row in :NvSinnerMenu, and :NvSinnerWallpaper [on|off].
+-- on by default. Its only knob is on/off: the `wallpaper_on` setting, the
+-- *Wallpaper* row in :NvSinnerMenu, and :NvSinnerWallpaper [on|off]. It is a
+-- still picture unless the *Animations* setting is on; then it gently floats
+-- while the dashboard is on screen (see *The float* below).
 --
 -- Zero external dependencies at runtime: the image ships as a small binary PPM
 -- (assets/wallpapers/angel.ppm — raw pixels), decoded and resampled here in pure
@@ -443,7 +444,8 @@ end
 -- only re-pairs pixel rows, and a tick repaints only when the integer offset
 -- actually changes (a handful of times per cycle). The timer runs only while a
 -- dashboard is on screen in the current tab and the editor has focus; it stops
--- itself on the first tick that finds none, and never starts headless.
+-- itself on the first tick that finds none. It never starts headless, nor while
+-- vim.g.minianimate_disable is set (the :NvSinnerMenu "Animations" switch).
 
 -- The dashboard windows in the current tab.
 local function dashboards()
@@ -494,7 +496,7 @@ M._headless = function()
 end
 
 function M.start()
-	if M._running or M._headless() then
+	if M._running or vim.g.minianimate_disable or M._headless() then
 		return
 	end
 	M._running = true
@@ -506,7 +508,10 @@ function M.start()
 		M.FRAME_MS,
 		M.FRAME_MS,
 		vim.schedule_wrap(function()
-			M.tick()
+			-- A frame queued just before stop() must not move the image again.
+			if M._running then
+				M.tick()
+			end
 		end)
 	)
 end
@@ -518,17 +523,6 @@ function M.stop()
 	end
 end
 
-local float = vim.api.nvim_create_augroup("nv_wallpaper_float", { clear = true })
-vim.api.nvim_create_autocmd("FocusLost", { group = float, callback = M.stop })
-vim.api.nvim_create_autocmd("FocusGained", {
-	group = float,
-	callback = function()
-		if #dashboards() > 0 and M.enabled() then
-			M.start()
-		end
-	end,
-})
-
 -- Repaint every visible dashboard (after the setting changes).
 function M.refresh()
 	for _, win in ipairs(vim.api.nvim_list_wins()) do
@@ -539,7 +533,36 @@ function M.refresh()
 	end
 end
 
--- Hook alpha: every draw (start, redraw, resize, the version spinner) clears
+-- Restart the loop if there is something to animate (start() checks the rest).
+local function resume()
+	if #dashboards() > 0 and M.enabled() then
+		M.start()
+	end
+end
+
+local float = vim.api.nvim_create_augroup("nv_wallpaper_float", { clear = true })
+vim.api.nvim_create_autocmd("FocusLost", { group = float, callback = M.stop })
+vim.api.nvim_create_autocmd("FocusGained", { group = float, callback = resume })
+-- The Animations switch, live. Read the flag, not the event's value: a flag the
+-- user set themselves outlives the menu row.
+vim.api.nvim_create_autocmd("User", {
+	group = float,
+	pattern = "NvSinnerSetting",
+	callback = function(ev)
+		if not (ev.data and ev.data.key == "animations") then
+			return
+		end
+		if vim.g.minianimate_disable then
+			M.stop()
+			M.off = 0
+			M.refresh()
+		else
+			resume()
+		end
+	end,
+})
+
+-- Hook alpha: every draw (start, redraw, resize, the version check) clears
 -- all namespaces, so repaint right after it. Idempotent.
 function M.attach_alpha(alpha)
 	if alpha._nvsinner_wallpaper then

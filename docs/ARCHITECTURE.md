@@ -428,9 +428,10 @@ Plugins are lazy-loaded via lazy.nvim triggers:
 - `event = "InsertEnter"` — completion (`nvim-cmp`), autopairs.
 - `event = { "BufReadPost", "BufNewFile" }` — treesitter, LSP, breadcrumbs.
 - `event = { "BufReadPre", "BufNewFile" }` — gitsigns (sign-column markers).
-- `event = "VeryLazy"` — statusline, scroll, notifications, surround,
+- `event = "VeryLazy"` — statusline, notifications, surround,
   which-key.
-- `cmd` / `keys` — Telescope, Neo-tree, toggleterm AI column, diffview.
+- `cmd` / `keys` — Telescope, Neo-tree, toggleterm AI column, diffview,
+  neoscroll.
 
 Three plugins load eagerly: the colorscheme (`theme.lua`, `lazy = false` +
 `priority = 1000` — it must paint before anything else), the start screen

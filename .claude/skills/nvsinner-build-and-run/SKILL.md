@@ -207,8 +207,9 @@ Ordered by what actually happens on the first interactive launch:
    explicitly (lazy's `import` does not recurse — see
    `nvsinner-contract`).
 2. **Mason LSP auto-install** (`lua/plugins/lsp/lsp-config.lua`):
-   `mason-lspconfig` runs at `event = "VeryLazy"` (fires even when you land on
-   the dashboard with no file open) with `dependencies = { mason.nvim }`, and
+   `mason-lspconfig` loads after VeryLazy only when a server package is missing
+   on disk (`lua/core/mason-missing.lua`; works even when you land on the
+   dashboard with no file open) with `dependencies = { mason.nvim }`, and
    `ensure_installed` includes `lua_ls`, the Vue 3 hybrid pair (`vtsls` +
    `vue_ls`), and the HTML/Python/shell/JSON/YAML/CSS servers, so all nine
    download on first boot with no manual `:MasonInstall`.

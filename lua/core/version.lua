@@ -155,7 +155,7 @@ function M._fetch(on_done)
 end
 
 -- Once per session, interactive only. "checking" is set synchronously so the
--- draw that triggered the check already renders the spinner state. Failures
+-- draw that triggered the check already renders the checking state. Failures
 -- degrade to status "error" (consumers fall back to an empty footer / no
 -- suffix) plus one :messages warning — never a crash, never a UI freeze.
 function M.check()

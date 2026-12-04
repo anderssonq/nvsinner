@@ -354,7 +354,7 @@ FIRST — leaders must exist before lazy evaluates any `keys` spec), then calls
   loads every `lua/plugins/**/*.lua` as a spec, which catches malformed files
   but NOT a missing import line — check `init.lua` by eye.
 - **Lazy-load triggers**: `event` (e.g. `BufReadPre`/`BufNewFile` for
-  nvim-lspconfig, `VeryLazy` for noice and mason-lspconfig), `cmd` (`Mason`,
+  nvim-lspconfig, `VeryLazy` for noice and mason.nvim), `cmd` (`Mason`,
   the `Diffview*` commands), `keys`, `ft`. House rule: everything lazy-loads
   unless it must paint the UI at startup.
 - **`lazy = false, priority = 1000`** — the colorscheme exception:

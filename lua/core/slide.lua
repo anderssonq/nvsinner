@@ -55,14 +55,14 @@
 --   * Zero startup cost: required on demand by the open paths, not init.lua.
 local M = {}
 
-M.DURATION = 120 -- ms: same as mini.animate's open/resize timing
+M.DURATION = 80 -- ms: same as mini.animate's open/resize timing
 -- mini.animate reads resizes on WinScrolled, which Neovim fires on its next
 -- main-loop check — AFTER the timer frame that caused it. busy() keeps
 -- answering true this long past the last frame so that late event is ignored.
 M.GRACE = 60 -- ms
 M.RETRY_MS = 50 -- a refused swap-back is retried this often
 
-local INTERVAL = 15 -- ms between frames (~8 frames per slide)
+local INTERVAL = 15 -- ms between frames (~5 frames per slide)
 local START = 1 -- cells the panel starts from
 
 local active = {} -- win → running slide (also pins its luv timer against GC)

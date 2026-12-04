@@ -12,32 +12,39 @@ local STEP = 0.25
 -- on screen than a page of code does.
 local STEP_BY_FILETYPE = { ["neo-tree"] = 0.15 }
 
+-- One definition of each mapping: lazy.nvim `keys` entries carry the functions,
+-- so the plugin loads on the first <PageUp>/<PageDown> and lazy replays that
+-- press into the mapping it sets from the entry (the plugin defines none here).
+--
+-- neoscroll.setup() is deliberately NEVER called (an `opts` or `config` here
+-- would make lazy call it): setup() installs the default <C-d>/<C-u>/<C-f>/zz…
+-- maps. neoscroll.scroll() needs no setup — require("neoscroll") seeds its
+-- config.opts from default_options at load time.
+--
 -- Note on where the cursor lands: `scrolloff` (6, core/options.lua) makes
 -- neoscroll pin the cursor to window row scrolloff+1 for the whole animation,
 -- so the first press off the top of a buffer settles it there and every later
 -- press holds that row. That settle is scrolloff's doing, not the step size.
+
+-- Filetype-aware: neo-tree binds nothing to <PageUp>/<PageDown> (its stock
+-- <C-f>/<C-b> scroll the *preview* window), so a table lookup here beats a
+-- buffer-local override.
+local function page(direction)
+	return function()
+		local step = STEP_BY_FILETYPE[vim.bo.filetype] or STEP
+		-- duration stays short on purpose: neoscroll emits one WinScrolled per
+		-- animation frame, and colorizer/todo/markdown/indent/ui-touch all
+		-- debounce on that event.
+		require("neoscroll").scroll(direction * step, { move_cursor = true, duration = 10 })
+	end
+end
+
+local modes = { "n", "v", "x" }
+
 return {
 	"karb94/neoscroll.nvim",
-	event = "VeryLazy",
-	config = function()
-		local neoscroll = require("neoscroll")
-
-		-- One global map per direction, filetype-aware: neo-tree binds nothing to
-		-- <PageUp>/<PageDown> (its stock <C-f>/<C-b> scroll the *preview* window),
-		-- so a table lookup here beats a buffer-local override racing this spec's
-		-- own VeryLazy load.
-		local function page(direction)
-			return function()
-				local step = STEP_BY_FILETYPE[vim.bo.filetype] or STEP
-				-- duration stays short on purpose: neoscroll emits one WinScrolled
-				-- per animation frame, and colorizer/todo/markdown/indent/ui-touch
-				-- all debounce on that event.
-				neoscroll.scroll(direction * step, { move_cursor = true, duration = 10 })
-			end
-		end
-
-		local modes = { "n", "v", "x" }
-		vim.keymap.set(modes, "<PageUp>", page(-1), { desc = "Scroll up (quarter window)" })
-		vim.keymap.set(modes, "<PageDown>", page(1), { desc = "Scroll down (quarter window)" })
-	end,
+	keys = {
+		{ "<PageUp>", page(-1), mode = modes, desc = "Scroll up (quarter window)" },
+		{ "<PageDown>", page(1), mode = modes, desc = "Scroll down (quarter window)" },
+	},
 }
