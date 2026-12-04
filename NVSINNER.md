@@ -73,13 +73,13 @@ This creates `~/.config/nvsinner`, `~/.local/share/nvsinner`,
    push/PR: stable Neovim, plugin cache keyed on `lazy-lock.json`,
    `Lazy! restore` against the pinned lockfile, a headless boot check that
    fails on startup errors, then the full `make test` suite.
- 10. ✅ **Versioned releases + update check (v1.0.0, current v3.17.0).** The
+ 10. ✅ **Versioned releases + update check (v1.0.0, current v3.18.0).** The
     semver lives in ONE place — [lua/nvsinner/init.lua](lua/nvsinner/init.lua)
-        (`version = "3.17.0"`) — and [lua/core/version.lua](lua/core/version.lua)
+        (`version = "3.18.0"`) — and [lua/core/version.lua](lua/core/version.lua)
     runs a once-per-session async check against that file fetched raw from
     `main`: the dashboard footer shows an update prompt (or
     "NvSinner is up to date"), and the `:NvSinnerHelp` title shows
-    `v3.17.0` plus the check status. Users update with `:NvSinnerUpdate`.
+    `v3.18.0` plus the check status. Users update with `:NvSinnerUpdate`.
     Cutting a release: [docs/releasing.md](docs/releasing.md), coordinated by
     the `nvim-release` agent. **v1.1.0** added `<leader>jc` /
     `:NvSinnerAIClear` (clear an AI session's chosen CLI so the next open
@@ -409,6 +409,17 @@ This creates `~/.config/nvsinner`, `~/.local/share/nvsinner`,
     `:checkhealth nvsinner` reports the active backend. AI columns get
     `NVSINNER_*` variables instead of `HERDR_*` and `HC_TERMINAL_ID`, so no
     agent can type into the editor.
+    **v3.18.0** makes the UI immediate. Animations are off by default, so
+    sidebars, terminals and AI columns open at full size and take keys at once;
+    the "Animations" row now covers all decorative motion (panel slide,
+    mini.animate, the wallpaper float and the statusline shimmer) and applies
+    live. An install that saved its settings on v3.16 or v3.17 with the row on
+    keeps it on until it is turned off in `:NvSinnerMenu`. With animations off,
+    the start screen no longer repaints while idle. The Mason installers load
+    only when a package is missing (`lua/core/mason-missing.lua`) or on their
+    own commands. A near-black `cursor` theme joins the menu. Seventeen plugins
+    move to newer commits; `nvim-cmp`, `neo-tree` and `leap` are held, for the
+    reasons in [docs/native-roadmap.md](docs/native-roadmap.md).
 
 ## Status
 
