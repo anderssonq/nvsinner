@@ -219,6 +219,15 @@ describe("core.wallpaper", function()
 			assert.are_not.equal(rest, vim.inspect(marks()))
 		end)
 
+		it("tick and refresh find the native start screen too", function()
+			vim.bo[buf].filetype = "nvsinner-dashboard"
+			wallpaper.refresh()
+			assert.is_true(#marks() > 0)
+			wallpaper._t0 = 0
+			assert.is_true(wallpaper.tick(wallpaper.FLOAT_MS / 4))
+			assert.are.equal(wallpaper.FLOAT_PX, wallpaper.off)
+		end)
+
 		it("tick stops the loop when no dashboard is on screen, or when off", function()
 			assert.is_false(wallpaper.tick(1500))
 			vim.bo[buf].filetype = "alpha"

@@ -4,10 +4,9 @@
 -- name · modified dot) rendered in the WINBAR, so it owns its own line and
 -- never floats over buffer text. One renderer, two delivery paths:
 --
---   * code windows — barbecue's `custom_section` (lua/plugins/ui/barbacue.lua)
---     calls M.section(), so the badge rides the right end of the existing
---     breadcrumb winbar;
---   * markdown windows (excluded from barbecue) — this module sets the winbar
+--   * code windows — core/breadcrumbs.lua owns that winbar and appends
+--     M.fragment() at its right end;
+--   * markdown windows (breadcrumbs skips them) — this module sets the winbar
 --     itself: the badge plus the clickable "Open view" reading-view chip.
 --     The chip is a native %@…%X statusline click region driving
 --     _G.NvMdReader.click; the state and the label live in
@@ -48,6 +47,19 @@ local function icon_hl(color)
 	return name
 end
 
+--- Devicons glyph + fg-only highlight group for a filename, or nil. devicons is
+--- a plugin (this module loads before lazy.nvim) — optional. Shared with the
+--- file crumb in core/breadcrumbs.lua.
+function M.icon(name)
+	local ok, devicons = pcall(require, "nvim-web-devicons")
+	if ok then
+		local icon, color = devicons.get_icon_color(name)
+		if icon then
+			return icon, icon_hl(color)
+		end
+	end
+end
+
 --- Badge segments for a buffer as { text, highlight-group } pairs.
 --- `focused` marks the badge of the window the user is standing in.
 function M.parts(buf, focused)
@@ -59,13 +71,9 @@ function M.parts(buf, focused)
 	if focused then
 		parts[#parts + 1] = { "● ", "NvBadgeDot" }
 	end
-	-- devicons is a plugin (this module loads before lazy.nvim) — optional.
-	local ok, devicons = pcall(require, "nvim-web-devicons")
-	if ok then
-		local icon, color = devicons.get_icon_color(name)
-		if icon then
-			parts[#parts + 1] = { icon .. " ", icon_hl(color) }
-		end
+	local icon, group = M.icon(name)
+	if icon then
+		parts[#parts + 1] = { icon .. " ", group }
 	end
 	parts[#parts + 1] = { name, focused and "NvBadgeFile" or "NvBadgeFileNC" }
 	if vim.bo[buf].modified then
@@ -75,23 +83,25 @@ function M.parts(buf, focused)
 end
 
 --- Statusline fragment ("%#grp#text…") for the badge of the window being
---- DRAWN. Focus is decided here, at draw time: during winbar evaluation
---- curwin is the window being drawn and g:actual_curwin holds the
---- really-focused window. "%" in the filename is escaped.
+--- DRAWN, plus its display width (core/breadcrumbs.lua truncates around it).
+--- Focus is decided here, at draw time: during winbar evaluation curwin is the
+--- window being drawn and g:actual_curwin holds the really-focused window.
+--- "%" in the filename is escaped.
 function M.fragment()
 	local buf = api.nvim_get_current_buf()
 	local focused = api.nvim_get_current_win() == tonumber(vim.g.actual_curwin or "-1")
-	local out = {}
+	local out, width = {}, 0
 	for _, p in ipairs(M.parts(buf, focused)) do
 		out[#out + 1] = "%#" .. p[2] .. "#" .. p[1]:gsub("%%", "%%%%")
+		width = width + api.nvim_strwidth(p[1])
 	end
-	return table.concat(out)
+	return table.concat(out), width
 end
 
--- Badge for barbecue's `custom_section`: a DYNAMIC %{%…%} expression, not
--- prebuilt text — barbecue only rebuilds the winbar string of the window an
--- event touched, so a build-time focus check left stale focus dots on every
--- other window. The expression re-evaluates on each redraw instead.
+-- Badge for barbecue's `custom_section`, kept for the barbecue revert path
+-- (lua/plugins/ui/barbacue.lua is a tombstone). A DYNAMIC %{%…%} expression,
+-- not prebuilt text: barbecue only rebuilds the winbar string of the window an
+-- event touched, so a build-time focus check left stale focus dots elsewhere.
 M.SECTION_EXPR = "%{%v:lua.require'core.filebadge'.fragment()%}"
 
 function M.section()

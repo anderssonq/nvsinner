@@ -53,6 +53,8 @@ local DESCS = {
 	NvSinnerReplace = "Replace a word — this file, one by one, or the whole project (<leader>rw)",
 	NvSinnerSymbols = "Document symbols — jump to one (<leader>cs / <leader>xo)",
 	NvSinnerSync = "Float plugins + Mason to latest — rewrites lockfile (<leader>xS)",
+	NvSinnerCrumbs = "Breadcrumb dropdown — siblings of the current symbol; 0 = top level",
+	NvSinnerToasts = "Recent notifications of this session",
 	NvSinnerUpdate = "git pull + restore pinned plugins + checkhealth (<leader>xu)",
 	NvSinnerWallpaper = "Dashboard wallpaper — toggle, or :NvSinnerWallpaper on | off",
 }
@@ -80,6 +82,8 @@ local SECTION_OF = {
 	NvSinnerMenu = "settings",
 	NvSinnerWallpaper = "settings",
 	NvSinnerSync = "maintenance",
+	NvSinnerCrumbs = "editor",
+	NvSinnerToasts = "maintenance",
 	NvSinnerUpdate = "maintenance",
 }
 

@@ -474,7 +474,8 @@ Ongoing work in this area: see `nvsinner-frontier`. Theory:
   cmdline + popupmenu); nvim-notify owns `vim.notify` with a global 250ms
   timeout + `"fade"`; every call site passes `{ timeout = 250 }` explicitly;
   autoreload's dedup window matched down to 250ms (see FA-04).
-- **Status:** settled.
+- **Status:** settled. `lua/core/toast.lua` replaced nvim-notify on 2026-12-28;
+  the rule about noice still holds.
 - **Do not retry:** re-enabling `notify` in noice's setup — it was "the only
   clean fix" per the PR; tweaking nvim-notify timeouts while noice intercepts
   is a no-op.

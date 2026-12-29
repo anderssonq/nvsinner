@@ -101,7 +101,7 @@ Cover-fit crops the sides on narrow windows: compose the asset knowing that
 
 ### Paint with extmarks into the existing buffer — no float, no protocol
 
-The picture is laid onto the host buffer (alpha's) as extmarks in its own
+The picture is laid onto the host buffer (the dashboard's) as extmarks in its own
 namespace:
 
 - **Blank cells** → an overlay `virt_text` chunk at `virt_text_win_col`, runs of
@@ -147,7 +147,8 @@ feature painting under interactive chrome must pick a priority below it.
 
 ### Repaint after a host that clears every namespace
 
-`alpha.draw` runs `nvim_buf_clear_namespace(buf, -1, …)` — ALL namespaces —
+`core/dashboard.lua` simply calls `M.paint` after its own draw. A plugin host
+needs a hook; the alpha-nvim tombstone is the example: `alpha.draw` runs `nvim_buf_clear_namespace(buf, -1, …)` — ALL namespaces —
 and rewrites its lines on start, redraw, resize and when the version
 check resolves. `M.attach_alpha(alpha)` wraps the **`alpha.draw` field**; alpha's own
 autocmds look the field up at call time, so every path lands on the wrapper.
@@ -167,7 +168,7 @@ to any moving image:
   motion is twice as smooth as cell steps for free.
 - **Repaint only when the integer offset changes**, and make the host's own
   redraw path paint at the current offset too (`M.paint` reads `M.off`), or
-  every alpha redraw snaps the picture back to rest.
+  every host redraw snaps the picture back to rest.
 - **Gate the timer like statusmark's**: never headless, stop on the first tick
   with nothing on screen, stop on `FocusLost`, restart on `FocusGained`.
 - **Verify in a real PTY, not headless** — the timer never runs headless. Render

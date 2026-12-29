@@ -1,9 +1,9 @@
 -- ─── Mouse geometry helpers ──────────────────────────────────────────────────
 -- A pure library (no autocmds, no commands, nothing to set up), so it is NOT
 -- required from init.lua — consumers `require` it inside their click handlers.
--- Shared by the two NvSinner "explorers" that open a row on click: neo-tree
--- (lua/plugins/navigation/neo-tree.lua) and diffview's file panels
--- (lua/plugins/git/diffview.lua).
+-- Shared by everything that opens a row on click: neo-tree
+-- (lua/plugins/navigation/neo-tree.lua), diffview's file panels
+-- (lua/plugins/git/diffview.lua), core/dashboard.lua and core/breadcrumbs.lua.
 
 local M = {}
 
@@ -12,9 +12,8 @@ local M = {}
 --- `getmousepos().line` CLAMPS to the last buffer line, so a click on the empty
 --- space below the last row reports that row — which would open the last file.
 --- The true row is recovered from the window's own geometry instead:
---- `topline` + the screen row inside the text area. Exact for both consumers:
---- neo-tree and diffview's panels (diffview/ui/panel.lua) all run `wrap = false`
---- and `foldenable = false`, so screen rows map 1:1 onto buffer lines.
+--- `topline` + the screen row inside the text area. Exact for every consumer:
+--- they all run `wrap = false` with no closed folds, so screen rows map 1:1 onto buffer lines.
 ---
 --- @param winid integer window the click must belong to
 --- @param mp table|nil a `getmousepos()`-shaped table; defaults to the real

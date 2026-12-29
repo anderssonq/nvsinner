@@ -248,7 +248,7 @@ function M.setup()
 		pattern = "VeryLazy",
 		once = true,
 		callback = function()
-			-- Defer so nvim-notify (also VeryLazy) is ready to render the toast.
+			-- Defer so startup noise settles before the toast appears.
 			vim.defer_fn(function()
 				pcall(M.first_run_notify)
 			end, 800)

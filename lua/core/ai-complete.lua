@@ -333,7 +333,7 @@ end
 
 -- ─── Loading spinner — a top-right chip while a request is in flight ──────────
 -- Self-contained (no notify dependency): a tiny non-focusable float in the
--- top-right corner (where nvim-notify toasts appear), animated by a vim.uv timer
+-- top-right corner (where core/toast toasts appear), animated by a vim.uv timer
 -- with the same braille frames as ai-activity.lua. It tells you "wait, a
 -- suggestion is coming" during the endpoint's ~2–4s. Opened with enter=false +
 -- noautocmd so it never fires InsertLeave/BufLeave — our own invalidate autocmd

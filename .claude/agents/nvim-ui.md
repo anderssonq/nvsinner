@@ -1,6 +1,6 @@
 ---
 name: nvim-ui
-description: Use for any change under lua/plugins/ui/ — the carbon theme spec, statusline and chrome (lualine, barbecue), notifications (notify, noice), animations (mini-animate, neoscroll), dashboard, scrollbar, which-key. Delegate here for any visual/chrome plugin spec. NOT for the palette itself (lua/core/carbon.lua) nor for the native chrome that replaced retired UI plugins — filebadge, illuminate, colorizer, indent, markdown, statusmark, minimap all live in lua/core/ and belong to nvim-core.
+description: Use for any change under lua/plugins/ui/ — the carbon theme spec, statusline and chrome (lualine), the cmdline (noice), animations (mini-animate, neoscroll), scrollbar, which-key. Delegate here for any visual/chrome plugin spec. NOT for the palette itself (lua/core/carbon.lua) nor for the native chrome that replaced retired UI plugins — filebadge, breadcrumbs, toast, dashboard, illuminate, colorizer, indent, markdown, statusmark, minimap all live in lua/core/ and belong to nvim-core.
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob
 ---
@@ -14,12 +14,14 @@ Non-negotiables in the root `CLAUDE.md`.
 
 ## Live specs
 `theme.lua` (`lazy = false, priority = 1000` → `:colorscheme carbon`) ·
-`lualine.lua` (loads `core/statusmark.lua`) · `barbacue.lua` · `noice.lua` ·
-`notify.lua` · `mini-animate.lua` · `smooth-scroll.lua` · `dashboard.lua` ·
+`lualine.lua` (loads `core/statusmark.lua`) · `noice.lua` ·
+`mini-animate.lua` · `smooth-scroll.lua` ·
 `scrollbar.lua` (satellite) · `which-key.lua`
 
 ## Tombstones — `enabled = false`, and they keep their `lazy-lock.json` entry
-`incline.lua` → `core/filebadge.lua` · `illuminate.lua` → `core/illuminate.lua` ·
+`incline.lua` → `core/filebadge.lua` · `notify.lua` → `core/toast.lua` ·
+`barbacue.lua` + `navic.lua` → `core/breadcrumbs.lua` ·
+`dashboard.lua` → `core/dashboard.lua` · `illuminate.lua` → `core/illuminate.lua` ·
 `colorizer.lua` → `core/colorizer.lua` · `identmini.lua` → `core/indent.lua` ·
 `render-markdown.lua` → `core/markdown.lua` · `cursorline.lua` (duplicated
 illuminate, fought ui-touch). Keep the spec as a one-line revert; deleting the

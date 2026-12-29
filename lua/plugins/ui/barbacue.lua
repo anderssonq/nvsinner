@@ -2,9 +2,15 @@
 -- carbon theme so it speaks the same language as the rest of the UI: muted
 -- dirname / separators, a clean base04 basename, soft blue symbol icons, and
 -- carbon's attention magenta (base10) reserved for the "modified" marker.
+--
+-- DISABLED: replaced by the native lua/core/breadcrumbs.lua (barbecue.nvim is
+-- archived upstream). Kept as the revert path. To revert, flip `enabled` here
+-- AND in navic.lua (its dependency), and remove `require("core.breadcrumbs")`
+-- from init.lua, or the two breadcrumbs fight over the same winbar.
 return {
 	"utilyre/barbecue.nvim",
 	name = "barbecue",
+	enabled = false,
 	version = "*",
 	event = { "BufReadPost", "BufNewFile" },
 	dependencies = {

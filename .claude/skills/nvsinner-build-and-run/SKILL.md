@@ -223,7 +223,7 @@ Ordered by what actually happens on the first interactive launch:
    `NVIM_APPNAME=nvsinner nvim --headless "+MasonInstall solargraph" +qa`.
 4. **First-run health toast** (`lua/core/health.lua`, `M.setup()` runs at
    require time from `init.lua`): registers a once-only `User VeryLazy`
-   autocmd → 800ms defer (so nvim-notify is ready) → `first_run_notify()`. It
+   autocmd → 800ms defer (so startup noise settles) → `first_run_notify()`. It
    probes the tool table (ripgrep, Node 20+, stylua, prettier, eslint_d — via
    `vim.fn.executable`, plus a tiny Node version subprocess) and, if anything
    is missing or incompatible, fires one `vim.notify` pointing at `:checkhealth

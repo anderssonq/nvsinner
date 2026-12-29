@@ -109,9 +109,9 @@ tidies them away.
 
 | Plugin | Native shape | Justification |
 |---|---|---|
-| `alpha-nvim` | `core/dashboard.lua` | the spec is already ~90% custom NvSinner code (logo, gradient, mouse pills, version footer, wallpaper); alpha only contributes the buffer scaffold, which `menu.lua` already knows how to build. The start screen is the first thing a user sees — it should be ours end to end. |
-| `nvim-notify` | `core/toast.lua` | stacked top-right floats + fade timer; every primitive (floats, `vim.uv` timers, carbon roles, ColorScheme re-apply) exists. Owning `vim.notify` also unblocks noice decisions (noice currently routes messages through nvim-notify). |
-| `barbecue.nvim` + `nvim-navic` | breadcrumbs inside `core/filebadge.lua` | reuses `symbols.lua`'s DocumentSymbol flattening; **unifies winbar ownership** (today split across barbecue / filebadge / ui-touch — a documented friction point). Two plugins out, one owner in. |
+| `alpha-nvim` | `core/dashboard.lua` | **DONE (2026-12-28).** the spec is already ~90% custom NvSinner code (logo, gradient, mouse pills, version footer, wallpaper); alpha only contributes the buffer scaffold, which `menu.lua` already knows how to build. The start screen is the first thing a user sees — it should be ours end to end. |
+| `nvim-notify` | `core/toast.lua` | **DONE (2026-12-28).** stacked top-right floats + fade timer; every primitive (floats, `vim.uv` timers, carbon roles, ColorScheme re-apply) exists. Owning `vim.notify` also unblocks noice decisions (noice currently routes messages through nvim-notify). |
+| `barbecue.nvim` + `nvim-navic` | `core/breadcrumbs.lua` | **DONE (2026-12-28).** reuses `symbols.lua`'s DocumentSymbol flattening; **unifies winbar ownership** (today split across barbecue / filebadge / ui-touch — a documented friction point). Two plugins out, one owner in. |
 | `satellite.nvim` | native scrollbar (decoration provider) | lowest priority of the tier; nontrivial rendering, purely cosmetic payoff. |
 
 ## Wave 3 — flagships (future goals; documented, not started)
@@ -159,7 +159,7 @@ tidies them away.
 | `which-key` | the discovery UI over the whole keymap tree; deep and load-bearing for the leader namespaces. |
 | `mini.animate` + `neoscroll` | animation timing engines; low value to own. |
 | `nvim-web-devicons` | shared icon data for many keepers; drops out only when its dependents do. |
-| `telescope`, `toggleterm`, `lualine`, `noice`, `alpha`, `notify`, `barbecue`, `satellite` | staying **for now** — they are the Wave 2/3 targets above. |
+| `telescope`, `toggleterm`, `lualine`, `noice`, `satellite` | staying **for now** — they are the Wave 2/3 targets above. |
 
 ## Bundled 0.12 packages — evaluated (2026-08-31)
 
@@ -204,7 +204,7 @@ the completion and documentation windows change as well.
 
 Unaffected: telescope (plenary hardcodes `"none"` on both the content window
 and its separate border wrapper — the double-border worry is unfounded),
-neo-tree (`popup_border_style = "NC"`), trouble, toggleterm, nvim-notify,
+neo-tree (`popup_border_style = "NC"`), trouble, toggleterm,
 satellite, mini.animate, image, neoconf.
 
 **Net:** four suppression sites plus two unfixable artifacts, to gain borders on

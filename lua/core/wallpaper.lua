@@ -1,5 +1,5 @@
 -- ─── Dashboard wallpaper ─────────────────────────────────────────────────────
--- One image painted BEHIND the alpha start screen (lua/plugins/ui/dashboard.lua),
+-- One image painted BEHIND the start screen (lua/core/dashboard.lua),
 -- on by default. Its only knob is on/off: the `wallpaper_on` setting, the
 -- *Wallpaper* row in :NvSinnerMenu, and :NvSinnerWallpaper [on|off]. It is a
 -- still picture unless the *Animations* setting is on; then it gently floats
@@ -12,7 +12,7 @@
 --   * blank cells → an overlay virt_text `▄` whose fg/bg are the cell's two
 --     pixels (bottom / top), so the image keeps two pixels per cell;
 --   * text cells  → the character stays, only its bg becomes the average of the
---     two pixels (alpha's own fg highlight still applies). A lone space between
+--     two pixels (the menu's own fg highlight still applies). A lone space between
 --     two text characters counts as text, so a label like "Find file" sits on
 --     one patch and the hover pill (priority 1000) is never cut;
 --   * pure-black pixels are TRANSPARENT (M.KEY_MAX): a cell black on both halves
@@ -20,8 +20,9 @@
 -- Colours are pulled toward carbon `base00` by M.STRENGTH and quantized (STEP)
 -- to bound the number of highlight groups.
 --
--- alpha's draw clears EVERY namespace and rewrites the lines, so the paint is
--- re-applied after each draw by wrapping `alpha.draw` (attach_alpha). The
+-- core/dashboard.lua calls M.paint after each of its draws. attach_alpha serves
+-- only the alpha-nvim tombstone (lua/plugins/ui/dashboard.lua): alpha's draw
+-- clears EVERY namespace, so there the paint hangs off `alpha.draw`. The
 -- decoded image and the last sample are memoized per window size.
 
 local M = {}
@@ -30,10 +31,14 @@ M.ns = vim.api.nvim_create_namespace("nvsinner_wallpaper")
 M.IMAGE = "assets/wallpapers/angel.ppm" -- runtimepath-relative
 M.STRENGTH = 0.35 -- how much of the image shows through (the rest is base00)
 M.STEP = 6 -- per-channel colour quantization step
-M.PRIORITY = 10 -- under alpha's fg highlights' bg and the hover pill (1000)
+M.PRIORITY = 10 -- under the menu's fg highlights' bg and the hover pill (1000)
 M.FLOAT_PX = 3 -- float amplitude in pixel rows (one pixel = half a cell)
 M.FLOAT_MS = 6000 -- one full up-and-down cycle
 M.FRAME_MS = 100 -- tick interval; a tick repaints only when the offset changes
+
+-- The start screens the float and the live setting look for ("alpha" = the
+-- tombstoned plugin, so its one-line revert keeps its wallpaper).
+local FILETYPES = { ["nvsinner-dashboard"] = true, alpha = true }
 
 local function utf8_len(b)
 	return b < 0x80 and 1 or b < 0xE0 and 2 or b < 0xF0 and 3 or 4
@@ -452,7 +457,7 @@ local function dashboards()
 	local out = {}
 	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
 		local buf = vim.api.nvim_win_get_buf(win)
-		if vim.bo[buf].filetype == "alpha" then
+		if FILETYPES[vim.bo[buf].filetype] then
 			out[#out + 1] = { win = win, buf = buf }
 		end
 	end
@@ -527,7 +532,7 @@ end
 function M.refresh()
 	for _, win in ipairs(vim.api.nvim_list_wins()) do
 		local buf = vim.api.nvim_win_get_buf(win)
-		if vim.bo[buf].filetype == "alpha" then
+		if FILETYPES[vim.bo[buf].filetype] then
 			pcall(M.paint, win, buf)
 		end
 	end
@@ -562,7 +567,7 @@ vim.api.nvim_create_autocmd("User", {
 	end,
 })
 
--- Hook alpha: every draw (start, redraw, resize, the version check) clears
+-- Hook alpha (the tombstone's revert path only): every draw (start, redraw, resize, the version check) clears
 -- all namespaces, so repaint right after it. Idempotent.
 function M.attach_alpha(alpha)
 	if alpha._nvsinner_wallpaper then

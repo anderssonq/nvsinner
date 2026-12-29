@@ -1,7 +1,7 @@
 -- Carbon cmdline + message UI (noice.nvim).
 --
 -- Moves the `:` command line and search into a centered floating box
--- (command-palette style), routes messages through nvim-notify, and gives the
+-- (command-palette style), routes messages into the core/toast stack, and gives the
 -- popup-menu a matching surface — so the whole bottom-left noise becomes a
 -- clean recessed panel that matches the carbon theme (borderless, on `blend`).
 --
@@ -20,20 +20,27 @@ return {
 	event = "VeryLazy",
 	dependencies = {
 		"MunifTanjim/nui.nvim",
-		"rcarriga/nvim-notify",
 	},
 	config = function()
+		-- noice's "notify" view (the default for :echo output, errors and
+		-- warnings) draws with `require("notify")` and, when that module is
+		-- missing, silently falls back to its bottom-right "mini" view; its panic
+		-- path requires the module without a guard. So core/toast answers to that
+		-- name. Not when the nvim-notify tombstone has been re-enabled.
+		if not require("lazy.core.config").plugins["nvim-notify"] then
+			package.preload["notify"] = function()
+				return require("core.toast")
+			end
+		end
+
 		require("noice").setup({
 			cmdline = {
 				view = "cmdline_popup",
 			},
-			-- Let nvim-notify own `vim.notify` directly. noice's notify routing
-			-- intercepted every toast, rendered it with a persistent timestamp
-			-- (e.g. "00:48:51"), and ignored the per-call `timeout`, so toasts
-			-- (Neo-tree, lazy.nvim, save/undo, AI-edit) never faded at 250ms.
-			-- Disabling it leaves vim.notify pointing at nvim-notify, whose
-			-- global `timeout = 250` (notify.lua) + per-call opts are honored.
-			-- noice still owns the glass cmdline / popupmenu below.
+			-- core/toast owns `vim.notify` directly, so a vim.notify call never
+			-- passes through noice. Keep it that way (incident FA-14): noice's
+			-- notify routing intercepted every toast, added a persistent timestamp
+			-- and ignored the per-call `timeout`.
 			notify = { enabled = false },
 			lsp = {
 				hover = { enabled = false },

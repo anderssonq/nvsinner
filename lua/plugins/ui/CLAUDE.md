@@ -12,27 +12,12 @@ a role. Full theme docs: `lua/core/CLAUDE.md` §Theme.
 - `theme.lua` — a local virtual lazy spec (`lazy = false, priority = 1000`)
   whose only job is applying `:colorscheme carbon` at startup. The palette
   truth is `lua/core/carbon.lua`; the colorscheme is `colors/carbon.lua`.
-- `dashboard.lua` — alpha-nvim start screen (`event = "VimEnter"`, shows on a
-  bare `nvim`). The footer line is the version-check surface
-  (`lua/core/version.lua`). **It no longer rotates a random dev quote; that
-  was removed on request, so don't bring it back.** `footer.val` is a
-  **function** re-resolved on every draw. It shows:
-  - a **static** "checking for updates…" line while the once-per-session
-    check runs. There is deliberately no spinner/timer: it redrew the whole
-    dashboard every 120 ms. The resolution redraws once through
-    `core.version.on_change` → `alpha.redraw()`;
-  - the `:NvSinnerUpdate` prompt (`NvSinnerUpdateAvail`, `base10` attention)
-    when an update is available;
-  - an empty line otherwise. When current, the separate muted "up to date"
-    element (`NvSinnerVersion`, `base03`) carries the message. The function
-  must return a **table of lines, never a `\n` string** — alpha renders `\n`
-  strings across multiple screen lines but advances its line accounting by
-  only 1, corrupting every later element's highlights. All groups live in
-  `apply_dashboard_hl()` (carbon roles, re-applied on `ColorScheme`).
-  Just before `alpha.setup()` it calls
-  `require("core.wallpaper").attach_alpha(alpha)`, which wraps `alpha.draw` so
-  the optional wallpaper is repainted after every draw (alpha's draw clears
-  **every** namespace). Contract in `lua/core/CLAUDE.md` §Dashboard wallpaper.
+- `dashboard.lua` — alpha-nvim, **disabled** (`enabled = false`): replaced by
+  `lua/core/dashboard.lua` (contract in `lua/core/CLAUDE.md` §Start screen).
+  Reverting is one line: the native module sees alpha in lazy's plugin list and
+  stands down. While reverted, `footer.val` must return a **table of lines,
+  never a `\n` string** (alpha advances its line accounting by only 1), and
+  `core.wallpaper.attach_alpha(alpha)` repaints the wallpaper after each draw.
 - `lualine.lua` — statusline with the carbon **mode→accent** map: the mode
   block is a solid accent chip with dark `base00` text (normal `base09`,
   insert `base12`, visual `base14`, replace `base08`, command `base13`,
@@ -99,18 +84,13 @@ a role. Full theme docs: `lua/core/CLAUDE.md` §Theme.
   winbar badge in `lua/core/filebadge.lua` — incline's float overlapped the
   first buffer line on winbar-less (markdown) windows and its non-focusable
   float couldn't host a clickable "Open view" chip. Kept as a one-line revert.
-- `barbacue.lua` — `barbecue` breadcrumb winbar (path > LSP symbols) on code
-  windows, recolored: muted dirname/separators, `base04` basename, soft
-  `base09` symbol icons, `base10` reserved for the `modified` marker. Pairs
-  with the terminal winbar so every window has a consistent top bar. Its
-  `custom_section` appends the native file badge (focus dot · icon · filename ·
-  modified dot) from `lua/core/filebadge.lua` at the right end.
-  Barbecue's own navic attacher is disabled; navic auto-attaches with
-  `vue_ls > vtsls` preference so the intentional two-client Vue stack does not
-  warn or let TypeScript-only symbols win for an SFC.
-  **markdown is in `exclude_filetypes`** so it doesn't fight
-  `core/filebadge.lua`'s markdown winbar (badge + "Open view" chip) for the
-  same line.
+- `barbacue.lua` — `barbecue.nvim`, **disabled** (archived upstream): replaced
+  by `lua/core/breadcrumbs.lua`. Reverting takes three edits: `enabled` here and
+  in `navic.lua`, and removing `require("core.breadcrumbs")` from `init.lua`, or
+  both fight over the same winbar.
+- `navic.lua` — `nvim-navic`, **disabled** with barbecue. It has its own file on
+  purpose: lazy forgets the dependencies of a disabled spec and would drop
+  navic's `lazy-lock.json` pin on its next write.
 - `render-markdown.lua` — `render-markdown.nvim` is **disabled**
   (`enabled = false`): replaced by the native reading view in
   `lua/core/markdown.lua` (pattern-based visible-range scan — heading bars,
@@ -121,19 +101,16 @@ a role. Full theme docs: `lua/core/CLAUDE.md` §Theme.
   paired with removing the `require("core.markdown")` line from `init.lua`, or
   `_G.NvMdReader`/`<leader>m` double-register.
 - `noice.lua` — `noice.nvim`: centered floating `:` cmdline
-  (`command_palette` preset), messages routed through `nvim-notify`,
+  (`command_palette` preset), messages routed into `core/toast.lua`
+  (served to noice as `require("notify")` through `package.preload`),
   carbon-recessed popups on `blend` with invisible borders
   (`NoiceCmdlinePopup*` re-applied on `ColorScheme`). **LSP hover/signature
   are off on purpose** — the markdown treesitter highlighter crashes on
   Neovim 0.12.x transient floats (same reason `core/ui-touch.lua` renders
   hover as plain text); `K` keeps the native handler. Do not enable noice's
   lsp markdown paths.
-- `notify.lua` — `nvim-notify` owns `vim.notify` (noice's notify routing is
-  off). Toasts are short-lived (`timeout = 250` + the quick `fade` stage) and
-  **one line**: `render = "compact"` folds the icon + title into the message
-  line (`<icon> | <title>: <message>`) instead of the default renderer's
-  separate header row. Only the header is folded; a multi-line message keeps
-  its extra lines.
+- `notify.lua` — `nvim-notify`, **disabled**: replaced by `lua/core/toast.lua`,
+  which owns `vim.notify`. noice's own notify routing stays off (FA-14).
 - `mini-animate.lua` — `mini.animate`: eases window open/close/resize + a
   short cursor trail. Resize/open/close run **80 ms** (matching
   `core/slide.lua`), the cursor trail 90 ms. Animations are **off by default**:

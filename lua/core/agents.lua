@@ -645,12 +645,7 @@ function M.focus()
 		return nil
 	end
 	M.close()
-	local win = it.term and it.term.window
-	if it.open and win and vim.api.nvim_win_is_valid(win) then
-		require("core.ai-sessions").focus_column(it.n, it.term)
-	else
-		require("core.ai-sessions").open_session(it.n)
-	end
+	require("core.ai-sessions").reveal(it)
 	return it
 end
 

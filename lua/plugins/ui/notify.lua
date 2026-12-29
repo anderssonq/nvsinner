@@ -1,5 +1,12 @@
+-- Pretty notifications.
+--
+-- DISABLED: replaced by the native lua/core/toast.lua, which owns vim.notify
+-- from boot (progress bars, a bounded history, no fade). Kept as a one-line
+-- revert: with `enabled = false` removed this config takes vim.notify back on
+-- VeryLazy, and noice.lua stops serving core/toast as `require("notify")`.
 return {
 	"rcarriga/nvim-notify",
+	enabled = false,
 	event = "VeryLazy",
 	config = function()
 		local notify = require("notify")
