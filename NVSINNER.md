@@ -73,13 +73,13 @@ This creates `~/.config/nvsinner`, `~/.local/share/nvsinner`,
    push/PR: stable Neovim, plugin cache keyed on `lazy-lock.json`,
    `Lazy! restore` against the pinned lockfile, a headless boot check that
    fails on startup errors, then the full `make test` suite.
- 10. ✅ **Versioned releases + update check (v1.0.0, current v3.18.0).** The
+ 10. ✅ **Versioned releases + update check (v1.0.0, current v3.19.0).** The
     semver lives in ONE place — [lua/nvsinner/init.lua](lua/nvsinner/init.lua)
-        (`version = "3.18.0"`) — and [lua/core/version.lua](lua/core/version.lua)
+        (`version = "3.19.0"`) — and [lua/core/version.lua](lua/core/version.lua)
     runs a once-per-session async check against that file fetched raw from
     `main`: the dashboard footer shows an update prompt (or
     "NvSinner is up to date"), and the `:NvSinnerHelp` title shows
-    `v3.18.0` plus the check status. Users update with `:NvSinnerUpdate`.
+    `v3.19.0` plus the check status. Users update with `:NvSinnerUpdate`.
     Cutting a release: [docs/releasing.md](docs/releasing.md), coordinated by
     the `nvim-release` agent. **v1.1.0** added `<leader>jc` /
     `:NvSinnerAIClear` (clear an AI session's chosen CLI so the next open
@@ -420,6 +420,14 @@ This creates `~/.config/nvsinner`, `~/.local/share/nvsinner`,
     own commands. A near-black `cursor` theme joins the menu. Seventeen plugins
     move to newer commits; `nvim-cmp`, `neo-tree` and `leap` are held, for the
     reasons in [docs/native-roadmap.md](docs/native-roadmap.md).
+    **v3.19.0** refreshes the UI with native modules. Toasts gain progress bars
+    and a `:NvSinnerToasts` history, breadcrumbs open a menu of sibling symbols
+    (click, or `:NvSinnerCrumbs`), and the start screen resumes the session and
+    lists recent files and live agents. They replace `nvim-notify`, `barbecue`,
+    `nvim-navic` and `alpha-nvim`, which stay as disabled specs. The current
+    line takes the mode's accent and a yank flashes; both have a row in
+    `:NvSinnerMenu`. Monaspace joins the bundled fonts, italics can use their
+    own family, and a Ghostty cursor trail is available, off by default.
 
 ## Status
 
