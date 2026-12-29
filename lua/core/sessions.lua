@@ -54,6 +54,44 @@ function M.load(opts)
 	return true
 end
 
+-- Current branch of the repo holding `dir`, read straight from .git/HEAD (no git
+-- process: the start screen calls this while Neovim boots). A detached HEAD
+-- gives the short hash; no repo gives nil. `.git` is a FILE in worktrees and
+-- submodules, pointing at the real directory (relative in submodules).
+function M.branch(dir)
+	local function first_line(path)
+		local fd = io.open(path, "r")
+		local line = fd and fd:read("*l")
+		if fd then
+			fd:close()
+		end
+		return line
+	end
+	local root = vim.fs.root(dir, ".git")
+	if not root then
+		return nil
+	end
+	local git = root .. "/.git"
+	local pointer = (vim.uv.fs_stat(git) or {}).type == "file" and first_line(git)
+	if pointer then
+		git = pointer:match("^gitdir:%s*(.-)%s*$") or git
+		if not git:match("^/") and not git:match("^%a:") then
+			git = root .. "/" .. git
+		end
+	end
+	local head = first_line(git .. "/HEAD")
+	local name = head and (head:match("^ref:%s*refs/heads/(.-)%s*$") or head:match("^%x%x%x%x%x%x%x"))
+	-- A reftable repo keeps its refs elsewhere and leaves this stub in HEAD.
+	return name ~= ".invalid" and name or nil
+end
+
+-- The cwd's saved session: { file, mtime (seconds), branch } or nil.
+function M.info()
+	local file = session_file()
+	local stat = vim.uv.fs_stat(file)
+	return stat and { file = file, mtime = stat.mtime.sec, branch = M.branch(vim.fn.getcwd()) } or nil
+end
+
 function M.stop()
 	stopped = true
 end

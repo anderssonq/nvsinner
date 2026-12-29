@@ -23,6 +23,7 @@ M.DENYLIST = {
 	["neo-tree"] = true,
 	alpha = true,
 	dashboard = true,
+	["nvsinner-dashboard"] = true,
 	TelescopePrompt = true,
 	toggleterm = true,
 	lazy = true,

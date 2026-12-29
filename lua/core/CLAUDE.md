@@ -592,7 +592,7 @@ editing.
   `{ ok, status, kind, text }` (`kind ∈ ok|timeout|curl|auth|rate|http|parse|
   empty|killed`), splitting the HTTP status off the `-w "\n%{http_code}"` tail.
 - **Loading spinner** — while a request is in flight, a tiny non-focusable float
-  in the top-right corner (where nvim-notify toasts sit) shows an animated
+  in the top-right corner (where `toast.lua` toasts sit) shows an animated
   braille spinner + `AI completion…` (`NvAiLoading`, a carbon `base09` blue chip,
   distinct from ai-activity's pink terminal-busy chip), so the ~2–4s wait isn't a
   dead pause. Opened with `enter = false` + `noautocmd` so it never fires
@@ -1244,15 +1244,10 @@ overlapped line 1 on winbar-less windows).
 
 One renderer (`M.parts(buf, focused)` → `M.fragment()`), two delivery paths:
 
-- **Code windows** — barbecue's `custom_section` (`lua/plugins/ui/barbacue.lua`)
-  calls `M.section()`, which returns the **dynamic** `M.SECTION_EXPR`
-  (`%{%v:lua.require'core.filebadge'.fragment()%}`), so the badge rides the
-  right end of the existing breadcrumb winbar. It must stay dynamic: barbecue
-  only rebuilds the winbar string of the window an event touched, so a
-  build-time focus check left stale focus dots on every other window — the
-  expression re-evaluates on each redraw and decides focus at draw time via
-  `g:actual_curwin`.
-- **Markdown windows** (excluded from barbecue) — this module owns the winbar:
+- **Code windows** — `breadcrumbs.lua` owns that winbar and appends `M.fragment()`
+  (text + display width, focus decided at draw time via `g:actual_curwin`).
+  `M.section()` / `M.SECTION_EXPR` remain only for the barbecue revert.
+- **Markdown windows** (skipped by breadcrumbs) — this module owns the winbar:
   `FileType markdown` / `BufWinEnter` autocmds set it to `M.EXPR`
   (`%{%v:lua.require'core.filebadge'.winbar()%}`, re-evaluated per redraw;
   focus detected via `g:actual_curwin`). The line renders
@@ -1265,6 +1260,69 @@ Highlights (`NvBadgeDot/File/FileNC/Mod/Chip/Sep`) are carbon roles applied in
 created on demand and their cache dropped on `ColorScheme` (a colorscheme
 switch clears them). devicons is `pcall`-required inside the render (this
 module loads before lazy.nvim). Spec: `tests/core/filebadge_spec.lua`.
+
+## Breadcrumbs — `breadcrumbs.lua` (required from `init.lua`)
+
+Owns the winbar of code windows. Markdown stays with `filebadge`, terminals with
+`ui-touch`/`ai-activity`. Skips floats, nameless buffers, any non-empty
+`buftype`, `netrw`, and every window in diff mode (a bar on one side only would
+misalign the rows). It only removes its own `M.EXPR`, never a foreign winbar.
+
+- `M.winbar()` runs on every redraw and **only reads caches**: no LSP request, no
+  path resolution.
+- Symbols: one debounced `documentSymbol` request per buffer, driven by
+  `LspNotify`/`LspAttach`/`LspDetach`, so disk reloads in unfocused windows count
+  too. `vue_ls` > `vtsls` > first client. A reply is dropped if a newer request
+  exists; if the text changed meanwhile, it asks again.
+- Truncation: directories first, then outer symbols, then the file crumb. The
+  badge stays.
+- Dropdown: `M.open(level, win)`. No backdrop; it closes when focus leaves. It is
+  positioned editor-relative because a south anchor on a bordered float landed on
+  top of the bar.
+- `OptionSet` does not fire inside plenary specs, so the diff case runs in an
+  `--embed` child. Spec: `tests/core/breadcrumbs_spec.lua`.
+
+## Toasts — `toast.lua` (required from `init.lua`, right after settings)
+
+Owns `vim.notify`; replaces nvim-notify and keeps its one-line look.
+
+- **`noice` must not route `vim.notify`** (FA-14). noice's `:echo`/error routes
+  still draw through `require("notify")`, so `noice.lua` serves this module under
+  that name with `package.preload`, unless the nvim-notify tombstone is active.
+- `opts.id` updates a toast in place; `opts.percent` draws the bar and keeps the
+  toast until an update without it. Neovim's `Progress` event feeds the same path.
+- **Time on screen** = `timeout` + `M.LINGER_MS`: nvim-notify's fade ran on top of
+  `timeout`, so callers passing 250 always got about two seconds. No animation.
+- With no UI attached nothing is drawn; the message goes to the builtin.
+- Under textlock a toast waits and retries; the history already has the message.
+- Spec: `tests/core/toast_spec.lua`, `tests/plugins/noice_toast_spec.lua`.
+
+## Start screen — `dashboard.lua` (required from `init.lua`, after wallpaper)
+
+Opens on an empty interactive `nvim` (not with files, stdin, `-c`/`+cmd` or
+headless) and with `:NvSinnerDashboard`. Filetype `nvsinner-dashboard`: a module
+that skips special buffers needs it in its denylist.
+
+- **No timer, no process.** Redraws come from events (`User NvSinnerAgentState`,
+  `core.version.on_change`, resizes, `DirChanged`), coalesced per loop turn, and an
+  unchanged screen is not redrawn.
+- *Resume* reads `sessions.info()` and `v:oldfiles`; *Agents* reads
+  `agents.snapshot()`, so it always agrees with the cockpit.
+- `SHRINK` is the order in which a short window loses rows. The buttons never go.
+- **No random dev quote; it was removed on request.** The version line stays static
+  while checking.
+- Stands down when alpha-nvim is enabled again. Spec:
+  `tests/core/dashboard_spec.lua`.
+
+## Mode tint and yank flash — `mode-tint.lua`, `yank-flash.lua`
+
+- `mode-tint` blends the mode's accent into `CursorLine`/`CursorLineNr`. The map is
+  `carbon.mode_accents`, shared with lualine: change it there. Only ordinary
+  buffers drive it. Required **after** `ui-touch`, which writes the same groups.
+- `yank-flash` uses `vim.hl.hl_op` where it exists (0.13 deprecates
+  `vim.hl.on_yank`) and adds put flashes only when `TextPutPost` exists.
+- Settings `mode_tint` / `yank_flash` (default on). Specs:
+  `tests/core/mode_tint_spec.lua`, `tests/core/yank_flash_spec.lua`.
 
 ## Agent activity — `ai-activity.lua` (required from `init.lua`)
 
@@ -1537,7 +1595,7 @@ module loads before lazy.nvim). Spec: `tests/core/filebadge_spec.lua`.
   the once-guard makes later triggers free. `check()` sets `checking`
   **synchronously** so the draw that triggered it already renders the spinner
   state, and **emits are always `vim.schedule`d**: the footer function calls
-  `check()` from inside alpha's draw, so a synchronous emit → `alpha.redraw()`
+  `check()` from inside the dashboard's draw, so a synchronous emit → redraw
   would recurse into a draw mid-draw.
 - **Headless never checks** (`M._headless`, the `health.lua` bail pattern) —
   the installer's headless boot and the test suite stay off the network.
@@ -1565,8 +1623,8 @@ module loads before lazy.nvim). Spec: `tests/core/filebadge_spec.lua`.
     stale GUI/terminal PATH visible. It shows in the full `:checkhealth` (and
     the one `:NvSinnerUpdate` runs) under "nvsinner" too.
   - **First-run toast** — `M.setup()` (called at require time) registers a
-    `User VeryLazy` autocmd that, after an 800ms defer (so nvim-notify is
-    ready), runs `M.first_run_notify()`: if any tool is missing or incompatible
+    `User VeryLazy` autocmd that, after an 800ms defer (so startup
+    noise settles), runs `M.first_run_notify()`: if any tool is missing or incompatible
     it fires a one-time `vim.notify` pointing at `:checkhealth nvsinner`. A marker file
     under `stdpath("state")` makes it **greet once** (written even when
     nothing's missing, so it never nags). `M.first_run_notify({ marker = … })`
@@ -2189,7 +2247,7 @@ and the menu row can never disagree (the `<leader>lh` / `inlay_hints` pattern).
 
 ## Dashboard wallpaper — `wallpaper.lua` (required from `init.lua`)
 
-ONE image painted **behind** the alpha start screen. It is **on by default**,
+ONE image painted **behind** the start screen (`dashboard.lua`). It is **on by default**,
 and on/off is the only knob: the `wallpaper_on` setting, the *Wallpaper* row in
 `:NvSinnerMenu`, and `:NvSinnerWallpaper [on|off]` (no argument toggles; it
 writes through `core/settings`, so the command and the row can never
@@ -2215,7 +2273,7 @@ built-ins. Don't reintroduce them without asking.
 - **Paint rules** (`M.paint_grid`):
   - Blank cells get an overlay `virt_text_win_col` chunk with the image glyph.
   - Text cells keep their character and only get `bg` = the average of the
-    cell's two pixels, so alpha's fg highlights still apply.
+    cell's two pixels, so the menu's fg highlights still apply.
   - **A lone space between two non-spaces counts as text.** Otherwise the gap
     in "Find file" got an image glyph that cut the label's patch and the hover
     pill.
@@ -2242,7 +2300,8 @@ built-ins. Don't reintroduce them without asking.
   menu in a narrow window, because cover-fit crops the sides.
 - **Padding.** The buffer is padded with empty lines up to the window height,
   so rows below the menu have a line to anchor on.
-- **Repaint hook.** `alpha.draw` runs `nvim_buf_clear_namespace(buf, -1, …)`
+- **Repaint hook.** `dashboard.lua` calls `M.paint` after each of its draws.
+  The rest of this bullet is only for the alpha tombstone: `alpha.draw` runs `nvim_buf_clear_namespace(buf, -1, …)`
   (every namespace) and rewrites the lines. So `M.attach_alpha(alpha)` (called
   from `dashboard.lua`) wraps the **`alpha.draw` field**. Alpha's own start,
   redraw and resize autocmds look the field up at call time, so all of them
@@ -2269,10 +2328,10 @@ built-ins. Don't reintroduce them without asking.
   - **Edges repeat, never blank.** Rows shifted in from beyond the canvas
     repeat the edge row, so a figure the canvas crops never opens a band.
   - **A tick repaints only when the integer offset changes** (a few times per
-    cycle), and paints at `M.off` — `M.paint` uses it too, so alpha's own
+    cycle), and paints at `M.off` — `M.paint` uses it too, so the dashboard's own
     redraws (the version check) never snap the float back to rest.
   - **The timer is gated like statusmark's**: started from `M.paint`, never
-    headless (`M._headless`), stopped by the first tick that finds no `alpha`
+    headless (`M._headless`), stopped by the first tick that finds no start-screen
     window in the current tab or the setting off, and by `FocusLost`
     (`FocusGained` restarts it). Every start begins the cycle at rest.
   - **A continuous fall was tried first and dropped**: wrapping the image
@@ -2294,7 +2353,10 @@ built-ins. Don't reintroduce them without asking.
 
 ## Font family — `font.lua` (NOT required from `init.lua`)
 
-Behind two `:NvSinnerMenu` rows: *Font* (`font_family`: `"terminal"` default | the bundled
+Behind four `:NvSinnerMenu` rows: *Italic font* (`italic_family`: `"match"`
+default | `core.font.ITALICS`), *Cursor trail* (`cursor_trail`, default off; both
+Ghostty only, both written to the owned file, which always holds the whole
+state), *Font* (`font_family`: `"terminal"` default | the bundled
 families, both in `fonts/`; the one list is `core.font.FAMILIES`, which the menu
 row reads — `M.valid()` refuses anything else in `apply()` and `render()`, so a
 hand-edited JSON value can never inject Ghostty keys) and
@@ -2325,6 +2387,11 @@ INCLUDING file — and compared with `owned_file()`; commented lines ignored) it
   `M._getenv` / `M._is_mac`. Specs and manual probes must stub these and use a
   temp dir — never run `osascript` or write under the real `~/.config/ghostty`.
   The live reload re-fonting already-open surfaces is a manual check.
+- **Italic font**: `font-family-italic` and `font-family-bold-italic`, each with a
+  reset line. Neovide's `guifont` has no equivalent, so there it is a notice.
+- **Cursor trail**: `custom-shader = ?"<absolute path>"` to the bundled
+  `assets/shaders/cursor_warp.glsl` (MIT, third-party, kept unmodified). The GPU
+  draws it. The `?` keeps Ghostty quiet once NvSinner is uninstalled.
 - **Animations** has no module: the applier sets `vim.g.minianimate_disable =
   true` (off) and records `vim.g.nvsinner_animations_off_by_menu`; on clears the
   flag ONLY when NvSinner set it, so a user's own `minianimate_disable = true`

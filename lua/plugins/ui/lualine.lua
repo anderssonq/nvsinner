@@ -18,6 +18,7 @@ return {
 
 		local function apply()
 			local c = require("core.carbon").colors()
+			local accents = require("core.carbon").mode_accents
 
 			-- Mode → accent (map documented in lua/core/carbon.lua); base09 for
 			-- Normal (the blue-forward identity accent) per the §6.2 convention.
@@ -29,12 +30,12 @@ return {
 				}
 			end
 			local carbon = {
-				normal = mode(c.base09),
-				insert = mode(c.base12),
-				visual = mode(c.base14),
-				replace = mode(c.base08),
-				command = mode(c.base13),
-				terminal = mode(c.base11),
+				normal = mode(c[accents.normal]),
+				insert = mode(c[accents.insert]),
+				visual = mode(c[accents.visual]),
+				replace = mode(c[accents.replace]),
+				command = mode(c[accents.command]),
+				terminal = mode(c[accents.terminal]),
 				inactive = {
 					a = { fg = c.base03, bg = c.base01 },
 					b = { fg = c.base03, bg = c.base00 },

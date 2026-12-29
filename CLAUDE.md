@@ -45,7 +45,12 @@ lua/core/ai-edits.lua        Underlines AI-written lines after a disk reload, un
 lua/core/ui-touch.lua        Active-window border/glow + mouse-hover docs (native)
 lua/core/copy-on-select.lua  herdr-style copy on select: a mouse drag/double/triple-click selection is copied to `+` on release, selection kept; observed via vim.on_key, never a mapping; gated on the `copy_on_select` setting (native)
 lua/core/neotree-hover.lua   Mouse-hover row wash on neo-tree rows, driven from ui-touch's <MouseMove> (native)
-lua/core/filebadge.lua       Per-window winbar file badge: focus dot + filename; hosts the markdown "Open view" chip (native, replaces incline)
+lua/core/filebadge.lua       File badge in the winbar: focus dot + filename; core/breadcrumbs.lua appends it on code windows, hosts the markdown "Open view" chip (native, replaces incline)
+lua/core/breadcrumbs.lua     Breadcrumb winbar on code windows: dirs > file > LSP symbols + the filebadge; click a crumb or :NvSinnerCrumbs → sibling dropdown (native, replaces barbecue.nvim + nvim-navic)
+lua/core/toast.lua           Owns vim.notify: stacked top-right toasts, in-place progress bars (opts.id/percent + the Progress event), bounded :NvSinnerToasts history; also served as require("notify") to noice (native, replaces nvim-notify)
+lua/core/dashboard.lua       Start screen: logo + buttons, "Resume" (cwd session, recent files on 1-5), live AI columns; :NvSinnerDashboard (native, replaces alpha-nvim)
+lua/core/mode-tint.lua       Current line + its number take the mode's accent (carbon.mode_accents, shared with lualine); `mode_tint` setting (native)
+lua/core/yank-flash.lua      Brief accent wash over yanked text, and over put text on 0.13+; `yank_flash` setting (native)
 lua/core/ai-activity.lua     Agent/terminal activity spinner in the terminal winbar (native)
 lua/core/ai-sessions.lua     AI session registry + send-to-AI bridge (native)
 lua/core/ai-ask.lua          :NvSinnerAskAI + visual <leader>x — Ask-AI action modal over the selection (native)
@@ -71,8 +76,8 @@ lua/core/mouse.lua           `clicked_line(winid, mp)` — the missed-row guard 
 lua/core/markdown.lua        Markdown reading view: heading bars, bullets, checkboxes, quote/fence/rule styling on the visible range (native, replaces render-markdown.nvim)
 lua/core/minimap.lua         :NvSinnerMinimap / <leader>xn — braille code minimap: non-focusable float on the focused window's right edge, click/drag to jump (native)
 lua/core/slide.lua           Panel slide-in: neo-tree / AI column / <leader>t terminal grow from the edge to their size (80 ms eased, one uv timer), mini.animate stands down meanwhile; OFF by default (the `animations` setting → vim.g.minianimate_disable) and headless. Required on demand by those open paths, NOT init.lua (native)
-lua/core/font.lua         Font family switch behind the :NvSinnerMenu "Font" row: Ghostty via the NvSinner-owned include file ~/.config/ghostty/nvsinner-font + async `osascript` reload_config, Neovide via `guifont`, notice elsewhere; required on demand by core/settings, NOT init.lua (native)
-lua/core/wallpaper.lua       Dashboard wallpaper: one shipped PPM (assets/wallpapers/angel.ppm) decoded + resampled in pure Lua and painted as extmarks BEHIND the alpha menu; black = transparent; static unless the `animations` setting is on; on by default, on/off only (:NvSinnerWallpaper, :NvSinnerMenu) (native, no deps)
+lua/core/font.lua            Font, italic font and cursor trail behind their :NvSinnerMenu rows: Ghostty via the NvSinner-owned include file ~/.config/ghostty/nvsinner-font + async `osascript` reload_config, Neovide via `guifont` (family only), notice elsewhere; required on demand by core/settings, NOT init.lua (native)
+lua/core/wallpaper.lua       Dashboard wallpaper: one shipped PPM (assets/wallpapers/angel.ppm) decoded + resampled in pure Lua and painted as extmarks BEHIND the start screen; black = transparent; static unless the `animations` setting is on; on by default, on/off only (:NvSinnerWallpaper, :NvSinnerMenu) (native, no deps)
 lua/nvsinner/init.lua        Distro metadata — `require("nvsinner").version`, the single semver source of truth (surfaced by :NvSinnerHelp + the dashboard footer; fetched raw from `main` by core/version.lua — its one-line shape is load-bearing)
 lua/nvsinner/health.lua      Thin provider so :checkhealth nvsinner resolves (delegates to core.health)
 lua/plugins/<category>/<name>.lua   One plugin (or small related group) per file; each returns a lazy spec
@@ -180,7 +185,7 @@ when you work under that directory. Read them before editing there:
 | Area | Contract file |
 |------|---------------|
 | Native core modules (AI bridge/ask, carbon theme, settings/menu, prompts, help, symbols/backdrop, ui-touch, filebadge, ai-activity, autoreload/ai-edits, update/sync/health, image-open, markdown reading view) | `lua/core/CLAUDE.md` |
-| UI chrome (theme.lua, lualine, incline, barbecue, render-markdown, noice, mini.animate, scrollbar, which-key, illuminate, cursorline) | `lua/plugins/ui/CLAUDE.md` |
+| UI chrome (theme.lua, lualine, render-markdown, noice, mini.animate, scrollbar, which-key, illuminate, cursorline) | `lua/plugins/ui/CLAUDE.md` |
 | LSP / completion / formatting / diagnostics | `lua/plugins/lsp/CLAUDE.md` |
 | Terminals: toggleterm AI columns, CLI picker, reserved ids, persistence | `lua/plugins/terminal/CLAUDE.md` |
 | Git: gitsigns / git-blame / diffview ownership | `lua/plugins/git/CLAUDE.md` |

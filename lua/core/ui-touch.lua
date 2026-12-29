@@ -70,6 +70,7 @@ local SKIP_FT = {
 	["neo-tree"] = true,
 	["alpha"] = true,
 	["dashboard"] = true,
+	["nvsinner-dashboard"] = true,
 	["TelescopePrompt"] = true,
 	["TelescopeResults"] = true,
 	["lazy"] = true,

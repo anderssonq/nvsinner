@@ -208,6 +208,9 @@ describe(".claude agents", function()
 			["persistence%.nvim"] = "lua/core/sessions.lua",
 			["vim%-illuminate"] = "lua/core/illuminate.lua",
 			["incline"] = "lua/core/filebadge.lua",
+			["nvim%-notify"] = "lua/core/toast.lua",
+			["barbecue"] = "lua/core/breadcrumbs.lua",
+			["alpha%-nvim"] = "lua/core/dashboard.lua",
 			["nvim%-window%-picker"] = "lua/core/window-picker.lua",
 		}
 		local offenders = {}

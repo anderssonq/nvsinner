@@ -151,13 +151,14 @@ Ask-AI modal.
 | `theme.lua` | — (native) | Active colorscheme: **carbon**, a self-contained oxocarbon/IBM Carbon port (`colors/carbon.lua` + `lua/core/carbon.lua`) |
 | `lualine.lua` | lualine.nvim | Global statusline with the carbon mode→accent chip |
 | `incline.lua` | incline.nvim | **Disabled** — replaced by the native winbar file badge (`lua/core/filebadge.lua`) |
-| `barbacue.lua` | barbecue.nvim | VS Code-style breadcrumbs (winbar) |
+| `barbacue.lua` | barbecue.nvim | **Disabled** — replaced by the native breadcrumbs (`lua/core/breadcrumbs.lua`; click a crumb or `:NvSinnerCrumbs` for its siblings) |
+| `navic.lua` | nvim-navic | **Disabled** — was barbecue's symbol source |
 | `render-markdown.lua` | render-markdown.nvim | **Disabled** — replaced by the native markdown reading view (`lua/core/markdown.lua`, same "Open view" chip + `<leader>m`) |
-| `dashboard.lua` | alpha-nvim | Start screen — the NvSinner ASCII mark + clickable quick-action menu over the wallpaper |
-| `noice.lua` | noice.nvim | Centered floating `:` cmdline; messages routed through nvim-notify |
+| `dashboard.lua` | alpha-nvim | **Disabled** — replaced by the native start screen (`lua/core/dashboard.lua`, `:NvSinnerDashboard`): buttons, resume the session, recent files on `1`-`5`, live agents |
+| `noice.lua` | noice.nvim | Centered floating `:` cmdline; messages shown as native toasts |
 | `colorizer.lua` | nvim-colorizer | **Disabled** — replaced by the native hex color chips (`lua/core/colorizer.lua`) |
 | `identmini.lua` | indentmini.nvim | **Disabled** — replaced by the native current-scope indent guide (`lua/core/indent.lua`) |
-| `notify.lua` | nvim-notify | Pretty notifications (replaces `vim.notify`) |
+| `notify.lua` | nvim-notify | **Disabled** — replaced by the native toasts (`lua/core/toast.lua`; `:NvSinnerToasts` lists the session's messages) |
 | `illuminate.lua` | vim-illuminate | **Disabled** — replaced by the native occurrence highlight (`lua/core/illuminate.lua`) |
 | `scrollbar.lua` | satellite.nvim | Slim right-edge scrollbar with hunk/diagnostic/search marks (sits beside the minimap, not under it) |
 | `mini-animate.lua` | mini.animate | Window open/close/resize easing + cursor trail |

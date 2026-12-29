@@ -29,6 +29,10 @@
 --   * wallpaper_on → the dashboard wallpaper on/off (lua/core/wallpaper.lua)
 --   * copy_on_select → mouse selections land in the system clipboard (lua/core/copy-on-select.lua)
 --   * font_family → "terminal" (leave the font alone) | a bundled family; the list is core.font.FAMILIES (Ghostty/Neovide only)
+--   * italic_family → "match" (italics follow the font) | a family used only for italics: comments, statusline (Ghostty only)
+--   * cursor_trail → Ghostty draws a trail behind the cursor with a GPU shader (lua/core/font.lua; Ghostty only)
+--   * mode_tint → the current line takes the mode's accent (lua/core/mode-tint.lua)
+--   * yank_flash → brief wash over yanked text (lua/core/yank-flash.lua)
 --   * animations → ALL decorative motion on/off, off by default: the panel slide (lua/core/slide.lua), mini.animate,
 --     the dashboard wallpaper's float (lua/core/wallpaper.lua) and the statusline shimmer (lua/core/statusmark.lua).
 --     Off sets vim.g.minianimate_disable, the one flag they all read. The agent activity spinner is information, not
@@ -63,6 +67,10 @@ M.defaults = {
 	copy_on_select = true, -- herdr-style: a mouse selection is copied to the + register on release
 	image_preview = "inline", -- opened images: "inline" (painted in the buffer, macOS sips) | "quicklook" (placeholder + Quick Look)
 	font_family = "terminal", -- "terminal" (NvSinner leaves the font alone) | a member of core.font.FAMILIES
+	italic_family = "match", -- "match" (follow font_family) | a member of core.font.ITALICS; Ghostty only
+	cursor_trail = false, -- Ghostty GPU shader behind the cursor; applies to every Ghostty window
+	mode_tint = true, -- the current line + its number take the mode's accent
+	yank_flash = true, -- brief accent wash over yanked text
 	animations = false, -- decorative motion (slide, mini.animate, wallpaper float, shimmer); off sets vim.g.minianimate_disable
 }
 
@@ -241,9 +249,25 @@ local apply = {
 	image_preview = function() end, -- read when an image buffer is opened by core/image-open.lua
 	font_family = function(v)
 		pcall(function()
-			require("core.font").apply(v)
+			require("core.font").apply(v, data.italic_family, data.cursor_trail)
 		end)
 	end,
+	italic_family = function(v)
+		pcall(function()
+			require("core.font").apply_italic(data.font_family, v, data.cursor_trail)
+		end)
+	end,
+	cursor_trail = function(v)
+		pcall(function()
+			require("core.font").apply_trail(data.font_family, data.italic_family, v)
+		end)
+	end,
+	mode_tint = function(v)
+		pcall(function()
+			require("core.mode-tint").set_enabled(v)
+		end)
+	end,
+	yank_flash = function() end, -- read on every yank by core/yank-flash.lua
 	-- Every decorative animation honors this global flag; nil (not false) when
 	-- on, so the flag is truly unset like a stock session. The slide and
 	-- mini.animate read it per animation; the two loops (wallpaper, statusmark)

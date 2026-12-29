@@ -1,18 +1,13 @@
 -- Start screen ("NvSinner" dashboard) built on alpha-nvim.
 --
--- Layout mirrors the classic alpha "dashboard" theme: centred logo, a muted
--- subtitle, a column of shortcut buttons, and a footer: the version-check
--- line above a constant "andersoftware.com" attribution. The logo is the distressed shade-block NVSINNER
--- mark — the same ASCII art as the README header (one identity everywhere).
---
--- Buttons are wired to THIS config's real features (telescope, neo-tree,
--- the native core/sessions, lazy) rather than the alpha defaults. Menu items are also
--- mouse-aware: hovering highlights the item (a "pill") and a click runs it.
--- An image wallpaper is painted behind it by lua/core/wallpaper.lua (on/off).
--- See CLAUDE.md.
-
+-- DISABLED: replaced by the native start screen in lua/core/dashboard.lua (same
+-- logo, buttons, version line, attribution and wallpaper, plus the Resume and
+-- Agents blocks). Kept as a one-line revert: with `enabled = false` removed,
+-- core/dashboard.lua sees alpha-nvim in lazy's plugin list and stands down, so
+-- the two never open together, and :NvSinnerDashboard opens this one.
 return {
 	"goolord/alpha-nvim",
+	enabled = false,
 	-- Loads at startup so the start screen shows on an empty `nvim` invocation.
 	event = "VimEnter",
 	dependencies = {

@@ -44,10 +44,13 @@ vim.opt.rtp:prepend(lazypath)
 require("core.options")
 require("core.project") -- project name behind 'titlestring' (terminal tab) + the lualine component
 require("core.settings") -- persisted :NvSinnerMenu settings; seeds the carbon flags BEFORE lazy/theme
+require("core.toast") -- owns vim.notify: stacked toasts, progress bars, :NvSinnerToasts history (replaces nvim-notify)
 require("core.keymaps")
 require("core.autoreload")
 require("core.ai-edits") -- underline AI-written lines after a disk reload, until the user takes over
 require("core.ui-touch")
+require("core.mode-tint") -- current line + number take the mode's accent (after ui-touch: both write CursorLine)
+require("core.yank-flash") -- brief accent wash over yanked text (and put text on 0.13+)
 require("core.copy-on-select") -- herdr-style: a mouse selection is copied to the system clipboard on release
 require("core.neotree-hover") -- mouse-hover row wash on neo-tree rows (driven from ui-touch's <MouseMove>)
 require("core.filebadge") -- native per-window file badge (winbar): focus dot + filename (+ "Open view" chip on markdown)
@@ -67,6 +70,7 @@ require("core.menu") -- :NvSinnerMenu — the settings modal over core/settings.
 require("core.prompts") -- :NvSinnerPrompts — prompt library modal (settings/prompts.json → clipboard)
 require("core.help") -- :NvSinnerHelp — command palette listing every NvSinner command (pick → run)
 require("core.symbols") -- :NvSinnerSymbols — document-symbols modal (<leader>cs, pick → jump)
+require("core.breadcrumbs") -- native breadcrumb winbar on code windows: path + LSP symbols + file badge, click = sibling dropdown (:NvSinnerCrumbs) (replaces barbecue.nvim + nvim-navic)
 require("core.replace") -- :NvSinnerReplace — word replace modal (<leader>rw): file, confirm, cgn, project-wide
 require("core.git-blame") -- native inline git blame for the cursor line (replaces git-blame.nvim)
 require("core.illuminate") -- native symbol-occurrence highlight: LSP document_highlight + TS fallback (replaces vim-illuminate)
@@ -77,7 +81,8 @@ require("core.todo") -- native TODO/FIXME keyword chips (replaces todo-comments.
 require("core.window-picker") -- native letter-overlay window picker; serves neo-tree's require("window-picker") (replaces nvim-window-picker)
 require("core.markdown") -- native markdown reading view: <leader>m / winbar "Open view" chip (replaces render-markdown.nvim)
 require("core.minimap") -- native code minimap: braille overview on the right edge (:NvSinnerMinimap, <leader>xn)
-require("core.wallpaper") -- dashboard wallpaper painted behind alpha (pure Lua; on/off via :NvSinnerWallpaper / :NvSinnerMenu)
+require("core.wallpaper") -- dashboard wallpaper painted behind the start screen (pure Lua; on/off via :NvSinnerWallpaper / :NvSinnerMenu)
+require("core.dashboard") -- native start screen: resume the session, recent files, live agents (:NvSinnerDashboard) (replaces alpha-nvim)
 -- Setup lazy.nvim
 require("lazy").setup({
 	spec = {

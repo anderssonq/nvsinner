@@ -55,9 +55,31 @@ local ICONS = {
 }
 local ICON_FALLBACK = "󰉻"
 
+--- Icon for a SymbolKind name; shared with core/breadcrumbs.lua.
+function M.icon(kind)
+	return ICONS[kind] or ICON_FALLBACK
+end
+
 -- vim.lsp.protocol.SymbolKind maps number → name ("Function", …).
 local function kind_name(kind)
 	return vim.lsp.protocol.SymbolKind[kind] or "Unknown"
+end
+
+--- One LSP symbol (DocumentSymbol or SymbolInformation) as a
+--- { name, kind, lnum, col, depth } row, or nil when it carries no position.
+--- Shared with core/breadcrumbs.lua, which keeps the tree instead of a list.
+function M.row(s, depth)
+	local pos = s.selectionRange and s.selectionRange.start or (s.location and s.location.range.start)
+	if not pos then
+		return nil
+	end
+	return {
+		name = s.name,
+		kind = kind_name(s.kind),
+		lnum = pos.line,
+		col = pos.character,
+		depth = depth,
+	}
 end
 
 -- Flatten a documentSymbol response into { name, kind, lnum, col, depth }
@@ -67,15 +89,9 @@ end
 local function flatten(symbols, depth, out)
 	out = out or {}
 	for _, s in ipairs(symbols or {}) do
-		local pos = s.selectionRange and s.selectionRange.start or (s.location and s.location.range.start)
-		if pos then
-			table.insert(out, {
-				name = s.name,
-				kind = kind_name(s.kind),
-				lnum = pos.line,
-				col = pos.character,
-				depth = depth,
-			})
+		local row = M.row(s, depth)
+		if row then
+			table.insert(out, row)
 		end
 		if s.children then
 			flatten(s.children, depth + 1, out)
@@ -116,6 +132,7 @@ local function fit(s, max)
 	end
 	return vim.fn.strcharpart(s, 0, max - 1) .. "…"
 end
+M.fit = fit
 
 local function render()
 	local lines, spans = {}, {}
@@ -126,7 +143,7 @@ local function render()
 		-- Built in segments so the highlight byte offsets are exact (the ▸
 		-- marker and the icons are multi-byte, so fixed columns would drift).
 		local head = string.format(" %s %s ", (i == ui.sel) and "▸" or " ", i <= 9 and tostring(i) or " ")
-		local icon = ICONS[it.kind] or ICON_FALLBACK
+		local icon = M.icon(it.kind)
 		local body = string.rep("  ", it.depth) .. icon .. " " .. it.name
 		local tail = " · " .. it.kind
 		body = fit(body, ui.width - vim.fn.strdisplaywidth(head) - vim.fn.strdisplaywidth(tail) - 1)

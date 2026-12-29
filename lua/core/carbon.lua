@@ -42,9 +42,8 @@
 -- statusline mode chips paint base00 text on a solid accent, and base00 is
 -- near-white here, so a pastel accent would swallow the label.
 --
--- Statusline mode → accent map (implemented in lua/plugins/ui/lualine.lua):
--- normal base09 · insert base12 · visual base14 · replace base08 ·
--- command base13 · terminal base11 — dark base00 text on a solid accent chip.
+-- Statusline mode → accent map: M.mode_accents below, shared by lualine (dark
+-- base00 text on a solid accent chip) and core/mode-tint.lua.
 
 local M = {}
 
@@ -1087,6 +1086,17 @@ function M.transparent()
 	end
 	return t == true or t == 1 or t == "1" or t == "true"
 end
+
+-- Statusline mode → accent role. Shared by the lualine mode chip and
+-- core/mode-tint.lua, so the chip and the cursor line can never disagree.
+M.mode_accents = {
+	normal = "base09",
+	insert = "base12",
+	visual = "base14",
+	replace = "base08",
+	command = "base13",
+	terminal = "base11",
+}
 
 -- ─── Colour math ─────────────────────────────────────────────────────────────
 -- Shared by ai-edits, statusmark and wallpaper, which each carried a private

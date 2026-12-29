@@ -70,8 +70,8 @@ describe("core.font", function()
 		write(font._home .. "/.config/ghostty/config.ghostty", "theme = x\n" .. font.include_line() .. "\n")
 	end
 
-	it("only ever offers the three documented families", function()
-		assert.are.same({ "terminal", "FiraCode Nerd Font", "Maple Mono NF" }, font.FAMILIES)
+	it("only ever offers the documented families", function()
+		assert.are.same({ "terminal", "FiraCode Nerd Font", "Maple Mono NF", "Monaspace Neon NF" }, font.FAMILIES)
 	end)
 
 	it("the menu's Font row offers exactly font.FAMILIES", function()
@@ -135,7 +135,7 @@ describe("core.font", function()
 
 	it("writes the owned file and reloads Ghostty for each bundled family", function()
 		include_config()
-		for _, family in ipairs({ "FiraCode Nerd Font", "Maple Mono NF" }) do
+		for _, family in ipairs({ "FiraCode Nerd Font", "Maple Mono NF", "Monaspace Neon NF" }) do
 			calls = {}
 			font.apply(family)
 			assert.are.equal(font.render(family), read(font.owned_file()))
@@ -144,6 +144,56 @@ describe("core.font", function()
 			assert.are.equal("osascript", calls[1][1])
 			assert.matches('perform action "reload_config"', calls[1][3], nil, true)
 		end
+	end)
+
+	it("renders the italic family for both italic faces, with or without a main family", function()
+		local italic = 'font-family-italic = ""\nfont-family-italic = "Monaspace Radon NF"\n'
+			.. 'font-family-bold-italic = ""\nfont-family-bold-italic = "Monaspace Radon NF"\n'
+		assert.are.equal(italic, font.render("terminal", "Monaspace Radon NF"))
+		assert.are.equal(font.render("Maple Mono NF") .. italic, font.render("Maple Mono NF", "Monaspace Radon NF"))
+		assert.are.equal(font.render("Maple Mono NF"), font.render("Maple Mono NF", "match"))
+	end)
+
+	it("changing the main family keeps the italic one, and the other way round", function()
+		include_config()
+		font.apply("Monaspace Neon NF", "Monaspace Radon NF")
+		assert.are.equal(font.render("Monaspace Neon NF", "Monaspace Radon NF"), read(font.owned_file()))
+		font.apply_italic("Monaspace Neon NF", "match")
+		assert.are.equal(font.render("Monaspace Neon NF"), read(font.owned_file()))
+		assert.are.equal(2, #calls)
+	end)
+
+	it("the cursor trail adds the bundled shader after the fonts, only when on", function()
+		local shader = font.shader()
+		assert.are.equal(1, vim.fn.filereadable(shader))
+		assert.are.equal("/", shader:sub(1, 1), "Ghostty resolves a relative path against its own config")
+		assert.are.equal('custom-shader = ?"' .. shader .. '"\n', font.render("terminal", "match", true))
+		assert.are.equal(
+			font.render("Maple Mono NF") .. font.render("terminal", "match", true),
+			font.render("Maple Mono NF", "match", true)
+		)
+		assert.are.equal("", font.render("terminal", "match", false))
+	end)
+
+	it("refuses an unknown italic family (no key injection)", function()
+		include_config()
+		local evil = 'x"\ncommand = /bin/sh'
+		assert.is_nil(font.render("terminal", evil))
+		font.apply_italic("terminal", evil)
+		assert.are.equal(0, #calls)
+		assert.is_nil(read(font.owned_file()))
+		assert.are.equal(vim.log.levels.WARN, notes[1].level)
+	end)
+
+	it("the italic row only shows a notice outside Ghostty", function()
+		env = { TERM_PROGRAM = "iTerm.app" }
+		font.apply_italic("terminal", "Monaspace Radon NF")
+		vim.g.neovide = true
+		font.apply_italic("terminal", "Monaspace Radon NF")
+		assert.are.equal(2, #notes)
+		assert.matches("Ghostty only", notes[2].msg, nil, true)
+		assert.is_nil(read(font.owned_file()))
+		assert.are.equal(0, #calls)
 	end)
 
 	it("says the family applies to all Ghostty windows", function()
@@ -262,23 +312,34 @@ end)
 describe("bundled fonts", function()
 	local root = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h:h:h")
 
-	it("ships FiraCode Nerd Font and Maple Mono NF (regular/bold/italic/bold-italic) + the OFL", function()
+	it("ships every family the menu offers + their OFL texts", function()
 		for _, f in ipairs({
 			"FiraCodeNerdFont-Regular.ttf",
 			"MapleMono-NF-Regular.ttf",
 			"MapleMono-NF-Bold.ttf",
 			"MapleMono-NF-Italic.ttf",
 			"MapleMono-NF-BoldItalic.ttf",
+			"MonaspaceNeonNF-Regular.otf",
+			"MonaspaceNeonNF-Bold.otf",
+			"MonaspaceNeonNF-Italic.otf",
+			"MonaspaceNeonNF-BoldItalic.otf",
+			"MonaspaceRadonNF-Italic.otf",
+			"MonaspaceRadonNF-BoldItalic.otf",
 			"OFL.txt",
+			"OFL-Monaspace.txt",
 		}) do
 			assert.are.equal(1, vim.fn.filereadable(root .. "/fonts/" .. f), f)
 		end
 	end)
 
-	it("health names both bundled families", function()
+	it("health names the bundled families", function()
 		vim.cmd("checkhealth nvsinner")
+		vim.wait(5000, function() -- asynchronous since Neovim 0.13
+			return vim.fn.search("Monaspace Neon NF", "nw") > 0
+		end, 20)
 		local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
 		assert.matches("FiraCode Nerd Font", text, nil, true)
 		assert.matches("Maple Mono NF", text, nil, true)
+		assert.matches("Monaspace Neon NF", text, nil, true)
 	end)
 end)

@@ -16,6 +16,7 @@ return {
 				"neo-tree",
 				"alpha",
 				"dashboard",
+				"nvsinner-dashboard",
 				"TelescopePrompt",
 				"toggleterm",
 				"lazy",

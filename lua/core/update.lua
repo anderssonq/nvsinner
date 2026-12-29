@@ -21,6 +21,24 @@ local M = {}
 
 local TITLE = "🔥 NvSinner"
 
+-- One toast for the whole run, updated in place (core/toast.lua). The run has
+-- three steps (check the tree, pull, restore plugins); the percent is the share
+-- of them already done, never a guess about the one in progress.
+local STEPS = 3
+
+local function progress(done, msg)
+	vim.notify(msg, vim.log.levels.INFO, {
+		title = TITLE,
+		id = "nvsinner-update",
+		percent = math.floor(done / STEPS * 100),
+	})
+end
+
+-- The last word of the run: replaces the progress toast, whatever the outcome.
+local function finish(msg, level)
+	vim.notify(msg, level or vim.log.levels.INFO, { title = TITLE, id = "nvsinner-update" })
+end
+
 -- True when `dir` is a git working tree (a plain clone has a .git DIRECTORY; a
 -- worktree/submodule has a .git FILE pointing elsewhere — accept both).
 function M.is_git_repo(dir)
@@ -34,7 +52,7 @@ local function restore_and_check()
 	local runner = require("lazy").restore()
 	runner:wait(function()
 		vim.schedule(function()
-			vim.notify("Updated. Restart Neovim to load the new config.", vim.log.levels.INFO, { title = TITLE })
+			finish("Updated. Restart Neovim to load the new config.")
 			vim.cmd("checkhealth")
 		end)
 	end)
@@ -73,11 +91,18 @@ function M.update(opts)
 	end
 
 	local function fail(what, res)
-		vim.notify(
+		finish(
 			what .. " failed:\n" .. vim.trim((res.stderr ~= "" and res.stderr) or res.stdout or ""),
-			vim.log.levels.ERROR,
-			{ title = TITLE }
+			vim.log.levels.ERROR
 		)
+	end
+
+	local function restore(msg)
+		progress(2, msg)
+		local ok, err = pcall(M._restore)
+		if not ok then
+			finish("Plugin restore failed:\n" .. tostring(err), vim.log.levels.ERROR)
+		end
 	end
 
 	-- A dirty TRACKED tree makes `pull --ff-only` fail with a cryptic message, so
@@ -93,7 +118,7 @@ function M.update(opts)
 
 	-- `discarded` = a drifted lockfile was just thrown away, which forces a restore.
 	local function pull(discarded)
-		vim.notify("Pulling latest…", vim.log.levels.INFO, { title = TITLE })
+		progress(1, "Pulling latest…")
 
 		git({ "rev-parse", "HEAD" }, function(before)
 			-- --ff-only never invents a merge commit and fails loudly if the
@@ -109,28 +134,16 @@ function M.update(opts)
 					local b, a = vim.trim(before.stdout or ""), vim.trim(after.stdout or "")
 					if before.code == 0 and after.code == 0 and b ~= "" and b == a then
 						if not discarded then
-							vim.notify("Already up to date.", vim.log.levels.INFO, { title = TITLE })
-							return
+							return finish("Already up to date.")
 						end
 						-- The drifted lockfile was thrown away, so the installed
 						-- plugins no longer match the lockfile now on disk: restore
 						-- even though HEAD did not move.
-						vim.notify(
-							"Already up to date.\nRestoring plugins to the pinned lockfile…",
-							vim.log.levels.INFO,
-							{ title = TITLE }
-						)
-						M._restore()
-						return
+						return restore("Already up to date.\nRestoring plugins to the pinned lockfile…")
 					end
 
 					local out = vim.trim(res.stdout or "")
-					vim.notify(
-						(out ~= "" and out or "Pulled.") .. "\nRestoring plugins…",
-						vim.log.levels.INFO,
-						{ title = TITLE }
-					)
-					M._restore()
+					restore((out ~= "" and out or "Pulled.") .. "\nRestoring plugins…")
 				end)
 			end)
 		end)

@@ -39,12 +39,12 @@ Migrated plugins keep their spec as an `enabled = false` one-line-revert stub.
 ### Pending — Wave 2 (distro identity)
 ### From here on, we should review each repository to migrate those that haven't been updated in a long time.
 
-- [ ] **alpha-nvim** → `core/dashboard.lua` (the spec is already ~90% custom
+- [x] **alpha-nvim** → `core/dashboard.lua` (the spec is already ~90% custom
       NvSinner code).
-- [ ] **nvim-notify** → `core/toast.lua` (owning `vim.notify` also unblocks the
+- [x] **nvim-notify** → `core/toast.lua` (owning `vim.notify` also unblocks the
       noice decision).
-- [ ] **barbecue.nvim + nvim-navic** → LSP breadcrumbs inside
-      `core/filebadge.lua` (unifies winbar ownership).
+- [x] **barbecue.nvim + nvim-navic** → LSP breadcrumbs in
+      `core/breadcrumbs.lua` (unifies winbar ownership).
 - [ ] **satellite.nvim** → native decoration-provider scrollbar (lowest
       priority of the tier).
       Note: `lua/core/minimap.lua` (the braille code map) does NOT replace it —

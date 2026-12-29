@@ -6,7 +6,7 @@
 -- main — so "remote main carries a newer semver" is exactly "updating would
 -- deliver a newer version".
 --
--- Consumers: the dashboard footer (lua/plugins/ui/dashboard.lua shows an
+-- Consumers: the dashboard footer (lua/core/dashboard.lua shows an
 -- update prompt) and the :NvSinnerHelp title (lua/core/help.lua
 -- appends the status). Both subscribe via M.on_change and guard their own UI
 -- validity. Triggers: the first dashboard draw and :NvSinnerHelp's open() —
@@ -52,9 +52,8 @@ function M.on_change(fn)
 	table.insert(M._subs, fn)
 end
 
--- Always scheduled: the dashboard footer function calls check() from INSIDE
--- alpha's draw, so a synchronous emit → alpha.redraw() would recurse into a
--- draw mid-draw. Scheduling breaks the re-entrancy.
+-- Always scheduled, so a consumer may call check() from inside its own draw
+-- without the emit recursing into that draw.
 function M._emit()
 	vim.schedule(function()
 		for _, fn in ipairs(M._subs) do

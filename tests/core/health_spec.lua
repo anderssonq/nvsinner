@@ -132,6 +132,9 @@ describe("nvsinner.health provider", function()
 
 	it("runs :checkhealth nvsinner and reports the external tools", function()
 		vim.cmd("checkhealth nvsinner")
+		vim.wait(5000, function() -- asynchronous since Neovim 0.13
+			return vim.fn.search("ripgrep", "nw") > 0
+		end, 20)
 		local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
 		local text = table.concat(lines, "\n")
 		assert.matches("external tools", text)
@@ -139,6 +142,9 @@ describe("nvsinner.health provider", function()
 	end)
 	it("reports a herdr section without opening a connection", function()
 		vim.cmd("checkhealth nvsinner")
+		vim.wait(5000, function() -- asynchronous since Neovim 0.13
+			return vim.fn.search("herdr", "nw") > 0
+		end, 20)
 		local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
 		assert.matches("herdr", text)
 	end)

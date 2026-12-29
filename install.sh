@@ -74,7 +74,7 @@ if [ -x "$CONFIG_DIR/bin/nvsinner-herdr" ]; then
 fi
 
 # 2b. Fonts --------------------------------------------------------------------
-# Copies every bundled fonts/*.ttf (FiraCode Nerd Font + Maple Mono NF) into the
+# Copies every bundled fonts/*.{ttf,otf} (FiraCode, Maple Mono, Monaspace) into the
 # user font dir, SKIPPING files that are already there (so a font you installed
 # yourself is never overwritten). Only the files copied here are recorded in
 # $FONT_MANIFEST, which is what uninstall.sh removes — nothing else.
@@ -92,7 +92,7 @@ install_fonts() {
   [ -d "$src" ] || return 0
   mkdir -p "$FONT_DIR" "$DATA_DIR"
   touch "$FONT_MANIFEST"
-  for f in "$src"/*.ttf; do
+  for f in "$src"/*.ttf "$src"/*.otf; do
     [ -e "$f" ] || continue
     name="$(basename "$f")"
     if [ -e "$FONT_DIR/$name" ]; then

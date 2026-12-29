@@ -259,5 +259,59 @@ describe("core.update", function()
 			assert.are.equal(vim.log.levels.ERROR, notes[#notes].level)
 			assert.matches("git pull failed", notes[#notes].msg)
 		end)
+
+		-- Records the opts too: the progress toast lives in them.
+		local function with_opts()
+			local seen = {}
+			vim.notify = function(msg, level, opts)
+				seen[#seen + 1] = { msg = msg, level = level, opts = opts or {} }
+			end
+			return seen
+		end
+
+		it("reports the steps as one toast whose percent only grows", function()
+			stub({
+				status = { {} },
+				["rev-parse"] = { { stdout = "a\n" }, { stdout = "b\n" } },
+				pull = { { stdout = "Updating\n" } },
+			})
+			local seen = with_opts()
+			run()
+			assert.are.equal(2, #seen)
+			assert.is_truthy(seen[1].opts.id)
+			assert.are.equal(seen[1].opts.id, seen[2].opts.id)
+			assert.are.equal(33, seen[1].opts.percent, "one of three steps is done when the pull starts")
+			assert.are.equal(66, seen[2].opts.percent)
+		end)
+
+		it("ends the progress toast on every way out", function()
+			local out = {
+				uptodate = { status = { {} }, ["rev-parse"] = { { stdout = "a" }, { stdout = "a" } }, pull = { {} } },
+				pull_fails = { status = { {} }, ["rev-parse"] = { { stdout = "a" } }, pull = { { code = 1 } } },
+			}
+			for name, script in pairs(out) do
+				stub(script)
+				local seen = with_opts()
+				run()
+				assert.are.equal(seen[1].opts.id, seen[#seen].opts.id, name)
+				assert.is_nil(seen[#seen].opts.percent, name .. " must not leave a running bar")
+			end
+		end)
+
+		it("reports a restore that throws instead of leaving the bar up", function()
+			stub({
+				status = { {} },
+				["rev-parse"] = { { stdout = "a" }, { stdout = "b" } },
+				pull = { {} },
+			})
+			update._restore = function()
+				error("lazy is not here")
+			end
+			local seen = with_opts()
+			run()
+			assert.are.equal(vim.log.levels.ERROR, seen[#seen].level)
+			assert.matches("lazy is not here", seen[#seen].msg)
+			assert.is_nil(seen[#seen].opts.percent)
+		end)
 	end)
 end)

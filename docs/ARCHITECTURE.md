@@ -392,6 +392,11 @@ lua/core/autoreload.lua        Disk auto-reload + edit toast for the AI terminal
 lua/core/ai-edits.lua          Underlines AI-written lines after a reload, until you take over
 lua/core/ui-touch.lua          Active-window glow + mouse-hover docs (native)
 lua/core/filebadge.lua         Per-window winbar file badge: focus dot + filename (+ markdown "Open view" chip)
+lua/core/breadcrumbs.lua       Breadcrumb winbar + sibling dropdown on code windows (:NvSinnerCrumbs)
+lua/core/toast.lua             Owns vim.notify: stacked toasts, progress bars, :NvSinnerToasts history
+lua/core/dashboard.lua         Start screen: resume the session, recent files, live agents (:NvSinnerDashboard)
+lua/core/mode-tint.lua         Current line takes the mode's accent
+lua/core/yank-flash.lua        Brief wash over yanked text
 lua/core/ai-activity.lua       Agent/terminal activity spinner in the terminal winbar
 lua/core/ai-sessions.lua       AI session registry + send-to-AI bridge (<leader>as/ab/ad, <leader>ja, <leader>jc clear)
 lua/core/ai-ask.lua            Ask-AI action modal over the visual selection (<leader>x)
@@ -405,12 +410,13 @@ lua/core/version.lua           Once-per-session update check (dashboard footer +
 lua/core/image-open.lua        Image files paint inline, Quick Look fallback
 lua/core/minimap.lua           Code minimap pane (:NvSinnerMinimap, <leader>xn) — braille overview + click to jump
 lua/core/copy-on-select.lua    herdr-style copy on select: a mouse selection lands in the clipboard on release
-lua/core/font.lua              Font family switch (:NvSinnerMenu Font row): Ghostty include file + reload_config, Neovide guifont
+lua/core/font.lua              Font, italic font and cursor trail (:NvSinnerMenu rows): Ghostty include file + reload_config, Neovide guifont
 lua/core/slide.lua             Panel slide-in for neo-tree / AI columns / terminals (off with the Animations setting)
-lua/core/wallpaper.lua         Dashboard wallpaper (:NvSinnerWallpaper on|off) — pure-Lua image painted behind alpha
+lua/core/wallpaper.lua         Dashboard wallpaper (:NvSinnerWallpaper on|off) — pure-Lua image painted behind the start screen
 lua/plugins/<category>/*.lua   One plugin per file; grouped by category folder
 settings/prompts.json          The prompt library (committed, hand-editable)
-fonts/                         Bundled Nerd Fonts (FiraCode Nerd Font + Maple Mono NF) .ttf files + OFL.txt
+fonts/                         Bundled Nerd Fonts (FiraCode, Maple Mono, Monaspace) + their OFL licenses
+assets/shaders/                Ghostty cursor-trail shader (MIT, third-party) for the Cursor trail row
 tests/                         Plenary busted suite (make test)
 CLAUDE.md                      Technical notes for AI agents working on this repo
 NVSINNER.md                    The distro plan + status log

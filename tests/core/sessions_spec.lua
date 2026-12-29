@@ -68,6 +68,51 @@ describe("core.sessions", function()
 		os.remove(file)
 	end)
 
+	describe("info() and branch()", function()
+		local cwd, root
+
+		before_each(function()
+			cwd = vim.fn.getcwd()
+			root = vim.fn.resolve(vim.fn.tempname())
+			vim.fn.mkdir(root .. "/a/b", "p")
+			vim.cmd.cd(root)
+		end)
+		after_each(function()
+			vim.cmd.cd(cwd)
+			vim.fn.delete(root, "rf")
+		end)
+
+		it("info() is nil with no saved session, else file, mtime and branch", function()
+			assert.is_nil(sessions.info())
+			vim.fn.mkdir(root .. "/.git", "p")
+			vim.fn.writefile({ "ref: refs/heads/main" }, root .. "/.git/HEAD")
+			sessions.save()
+			local info = sessions.info()
+			assert.are.equal(1, vim.fn.filereadable(info.file))
+			assert.is_true(math.abs(os.time() - info.mtime) < 10)
+			assert.are.equal("main", info.branch)
+		end)
+
+		it("branch() reads .git/HEAD: from a subfolder, a worktree, a detached HEAD, no repo", function()
+			assert.is_nil(sessions.branch(root))
+			vim.fn.mkdir(root .. "/.git/worktrees/w", "p")
+			vim.fn.writefile({ "ref: refs/heads/feat/deep" }, root .. "/.git/HEAD")
+			assert.are.equal("feat/deep", sessions.branch(root .. "/a/b"))
+
+			vim.fn.writefile({ "ref: refs/heads/side" }, root .. "/.git/worktrees/w/HEAD")
+			vim.fn.writefile({ "gitdir: " .. root .. "/.git/worktrees/w" }, root .. "/a/.git")
+			assert.are.equal("side", sessions.branch(root .. "/a/b"))
+			vim.fn.writefile({ "gitdir: ../.git/worktrees/w" }, root .. "/a/.git") -- submodules are relative
+			assert.are.equal("side", sessions.branch(root .. "/a"))
+
+			vim.fn.writefile({ "0123456789abcdef0123456789abcdef01234567" }, root .. "/.git/HEAD")
+			assert.are.equal("0123456", sessions.branch(root))
+
+			vim.fn.writefile({ "ref: refs/heads/.invalid" }, root .. "/.git/HEAD") -- reftable's stub
+			assert.is_nil(sessions.branch(root))
+		end)
+	end)
+
 	it("registers the :NvSinnerSession* commands and <leader>S maps", function()
 		local cmds = vim.api.nvim_get_commands({})
 		assert.is_not_nil(cmds["NvSinnerSessionLoad"])

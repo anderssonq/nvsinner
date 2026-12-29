@@ -268,8 +268,8 @@ All autocmd wiring in this repo is Lua (`nvim_create_autocmd`) under named
   the inverse of the old "keep the palettes in sync" rule.
 - **`User VeryLazy`**: lazy.nvim's own synthetic event, fired once after
   startup + UI. `lua/core/health.lua` uses it (with `once = true` and an 800ms
-  `vim.defer_fn`) so the first-run toast waits until nvim-notify (itself
-  VeryLazy-loaded) can render it. Also usable as a lazy-load `event =
+  `vim.defer_fn`) so the first-run toast waits until startup noise
+  settles. Also usable as a lazy-load `event =
   "VeryLazy"` trigger (§8).
 - **`TermOpen`**: attach point for the activity listener (§3) and the focus
   re-run (§3).

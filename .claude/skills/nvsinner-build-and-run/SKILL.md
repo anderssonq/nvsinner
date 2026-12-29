@@ -58,9 +58,9 @@ them, they don't block install.
 
 ### 1b. Bundled Nerd Fonts  [automatic copy — picking the font is manual]
 
-`fonts/` ships two families (FiraCode Nerd Font and Maple Mono NF, plus
-`OFL.txt`; list them with `ls fonts/`). `install.sh` step 2b copies every
-`fonts/*.ttf` into `~/Library/Fonts` (macOS) or `~/.local/share/fonts` +
+`fonts/` ships the bundled families and their licenses (list them with
+`ls fonts/`). `install.sh` step 2b copies every
+`fonts/*.ttf` and `*.otf` into `~/Library/Fonts` (macOS) or `~/.local/share/fonts` +
 `fc-cache -f` (Linux), skipping files already there, and records only what it
 copied in `~/.local/share/nvsinner/installed-fonts.txt` (`uninstall.sh` removes
 exactly those). It then OFFERS (y/N, default N, skipped without a terminal) to
@@ -223,7 +223,7 @@ Ordered by what actually happens on the first interactive launch:
    `NVIM_APPNAME=nvsinner nvim --headless "+MasonInstall solargraph" +qa`.
 4. **First-run health toast** (`lua/core/health.lua`, `M.setup()` runs at
    require time from `init.lua`): registers a once-only `User VeryLazy`
-   autocmd → 800ms defer (so nvim-notify is ready) → `first_run_notify()`. It
+   autocmd → 800ms defer (so startup noise settles) → `first_run_notify()`. It
    probes the tool table (ripgrep, Node 20+, stylua, prettier, eslint_d — via
    `vim.fn.executable`, plus a tiny Node version subprocess) and, if anything
    is missing or incompatible, fires one `vim.notify` pointing at `:checkhealth

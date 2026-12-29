@@ -230,6 +230,17 @@ function M.focus_column(n, term)
 	return false
 end
 
+--- Go to a session, wherever its column is: focus it, or reopen a hidden one.
+--- `s` is a sessions() row, or any table with its n / open / term.
+function M.reveal(s)
+	local win = s.term and s.term.window
+	if s.open and win and vim.api.nvim_win_is_valid(win) then
+		M.focus_column(s.n, s.term)
+	else
+		M.open_session(s.n)
+	end
+end
+
 -- Hide every open AI column at once (<leader>jh). Hiding, not clearing: each
 -- CLI keeps running and <leader>j / <leader>jN brings its column back. Goes
 -- through the injected clearer's `hide` because a column whose CLI exited is
@@ -463,13 +474,8 @@ vim.keymap.set("n", "<leader>ja", function()
 			return string.format("%s — %s", label, status)
 		end,
 	}, function(s)
-		if not s then
-			return
-		end
-		if s.open and s.term.window and vim.api.nvim_win_is_valid(s.term.window) then
-			M.focus_column(s.n, s.term)
-		else
-			M.open_session(s.n)
+		if s then
+			M.reveal(s)
 		end
 	end)
 end, { desc = "Jump to AI session" })
