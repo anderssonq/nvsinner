@@ -73,7 +73,10 @@ local ITEMS = {
 	{ key = "wallpaper_on", label = "Wallpaper", values = { false, true }, show = bool_show("on", "off") },
 	{ key = "copy_on_select", label = "Copy on select", values = { false, true }, show = bool_show("on", "off") },
 	{ key = "font_family", label = "Font", values = require("core.font").FAMILIES },
+	{ key = "italic_family", label = "Italic font", values = require("core.font").ITALICS },
 	{ key = "animations", label = "Animations", values = { false, true }, show = bool_show("on", "off") },
+	{ key = "mode_tint", label = "Mode tint", values = { false, true }, show = bool_show("on", "off") },
+	{ key = "yank_flash", label = "Yank flash", values = { false, true }, show = bool_show("on", "off") },
 	{ key = "image_preview", label = "Image preview", values = { "inline", "quicklook" } },
 	-- herdr reporting: no-op unless herdr (a server pane, or the Herdr app's
 	-- herdr-core terminal) owns this terminal; "herdr detail" applies to a

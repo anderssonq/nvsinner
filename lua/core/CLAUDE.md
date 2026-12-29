@@ -1265,6 +1265,15 @@ Highlights (`NvBadgeDot/File/FileNC/Mod/Chip/Sep`) are carbon roles applied in
 created on demand and their cache dropped on `ColorScheme` (a colorscheme
 switch clears them). devicons is `pcall`-required inside the render (this
 module loads before lazy.nvim). Spec: `tests/core/filebadge_spec.lua`.
+## Mode tint and yank flash — `mode-tint.lua`, `yank-flash.lua`
+
+- `mode-tint` blends the mode's accent into `CursorLine`/`CursorLineNr`. The map is
+  `carbon.mode_accents`, shared with lualine: change it there. Only ordinary
+  buffers drive it. Required **after** `ui-touch`, which writes the same groups.
+- `yank-flash` uses `vim.hl.hl_op` where it exists (0.13 deprecates
+  `vim.hl.on_yank`) and adds put flashes only when `TextPutPost` exists.
+- Settings `mode_tint` / `yank_flash` (default on). Specs:
+  `tests/core/mode_tint_spec.lua`, `tests/core/yank_flash_spec.lua`.
 
 ## Agent activity — `ai-activity.lua` (required from `init.lua`)
 
@@ -2294,7 +2303,9 @@ built-ins. Don't reintroduce them without asking.
 
 ## Font family — `font.lua` (NOT required from `init.lua`)
 
-Behind two `:NvSinnerMenu` rows: *Font* (`font_family`: `"terminal"` default | the bundled
+Behind three `:NvSinnerMenu` rows: *Italic font* (`italic_family`: `"match"`
+default | `core.font.ITALICS`; Ghostty only, written to the owned file, which always
+holds the whole font state), *Font* (`font_family`: `"terminal"` default | the bundled
 families, both in `fonts/`; the one list is `core.font.FAMILIES`, which the menu
 row reads — `M.valid()` refuses anything else in `apply()` and `render()`, so a
 hand-edited JSON value can never inject Ghostty keys) and
@@ -2325,6 +2336,8 @@ INCLUDING file — and compared with `owned_file()`; commented lines ignored) it
   `M._getenv` / `M._is_mac`. Specs and manual probes must stub these and use a
   temp dir — never run `osascript` or write under the real `~/.config/ghostty`.
   The live reload re-fonting already-open surfaces is a manual check.
+- **Italic font**: `font-family-italic` and `font-family-bold-italic`, each with a
+  reset line. Neovide's `guifont` has no equivalent, so there it is a notice.
 - **Animations** has no module: the applier sets `vim.g.minianimate_disable =
   true` (off) and records `vim.g.nvsinner_animations_off_by_menu`; on clears the
   flag ONLY when NvSinner set it, so a user's own `minianimate_disable = true`

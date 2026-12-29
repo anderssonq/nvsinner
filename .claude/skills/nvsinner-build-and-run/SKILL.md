@@ -58,9 +58,9 @@ them, they don't block install.
 
 ### 1b. Bundled Nerd Fonts  [automatic copy — picking the font is manual]
 
-`fonts/` ships two families (FiraCode Nerd Font and Maple Mono NF, plus
-`OFL.txt`; list them with `ls fonts/`). `install.sh` step 2b copies every
-`fonts/*.ttf` into `~/Library/Fonts` (macOS) or `~/.local/share/fonts` +
+`fonts/` ships the bundled families and their licenses (list them with
+`ls fonts/`). `install.sh` step 2b copies every
+`fonts/*.ttf` and `*.otf` into `~/Library/Fonts` (macOS) or `~/.local/share/fonts` +
 `fc-cache -f` (Linux), skipping files already there, and records only what it
 copied in `~/.local/share/nvsinner/installed-fonts.txt` (`uninstall.sh` removes
 exactly those). It then OFFERS (y/N, default N, skipped without a terminal) to

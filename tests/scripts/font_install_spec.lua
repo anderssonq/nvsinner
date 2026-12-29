@@ -68,10 +68,12 @@ describe("install.sh / uninstall.sh font steps", function()
 		return vim.v.shell_error, out
 	end
 
-	local function ttfs()
+	local function bundled()
 		local names = {}
-		for _, f in ipairs(vim.fn.glob(repo .. "/fonts/*.ttf", false, true)) do
-			names[#names + 1] = vim.fn.fnamemodify(f, ":t")
+		for _, ext in ipairs({ "ttf", "otf" }) do
+			for _, f in ipairs(vim.fn.glob(repo .. "/fonts/*." .. ext, false, true)) do
+				names[#names + 1] = vim.fn.fnamemodify(f, ":t")
+			end
 		end
 		return names
 	end
@@ -88,11 +90,11 @@ describe("install.sh / uninstall.sh font steps", function()
 		vim.fn.delete(root, "rf")
 	end)
 
-	it("copies every bundled .ttf and records exactly those in the manifest", function()
+	it("copies every bundled .ttf and .otf and records exactly those in the manifest", function()
 		local code, out = run("install.sh", "install_fonts")
 		assert.are.equal(0, code, out)
-		local names = ttfs()
-		assert.is_true(#names >= 7)
+		local names = bundled()
+		assert.is_true(#names >= 13)
 		local manifest = {}
 		for line in (read(data .. "/installed-fonts.txt") or ""):gmatch("[^\n]+") do
 			manifest[#manifest + 1] = line
@@ -105,7 +107,7 @@ describe("install.sh / uninstall.sh font steps", function()
 	end)
 
 	it("skips a pre-existing font, leaves it untouched and does not list it", function()
-		local first = ttfs()[1]
+		local first = bundled()[1]
 		write(fontdir .. "/" .. first, "MINE")
 		local code, out = run("install.sh", "install_fonts")
 		assert.are.equal(0, code, out)
@@ -114,7 +116,7 @@ describe("install.sh / uninstall.sh font steps", function()
 	end)
 
 	it("uninstall removes only manifest files, never a font the user already had", function()
-		local first = ttfs()[1]
+		local first = bundled()[1]
 		write(fontdir .. "/" .. first, "MINE")
 		write(fontdir .. "/Other.ttf", "OTHER")
 		assert.are.equal(0, (run("install.sh", "install_fonts")))
@@ -122,7 +124,7 @@ describe("install.sh / uninstall.sh font steps", function()
 		assert.are.equal(0, code, out)
 		assert.are.equal("MINE", read(fontdir .. "/" .. first))
 		assert.are.equal("OTHER", read(fontdir .. "/Other.ttf"))
-		for _, n in ipairs(ttfs()) do
+		for _, n in ipairs(bundled()) do
 			if n ~= first then
 				assert.are.equal(0, vim.fn.filereadable(fontdir .. "/" .. n), n)
 			end

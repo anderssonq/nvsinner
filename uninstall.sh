@@ -55,8 +55,8 @@ cleanup_fonts() {
   local f gcfg gline gblank gtmp
   if [ -f "$FONT_MANIFEST" ]; then
     while IFS= read -r f || [ -n "$f" ]; do
-      # Only files install.sh copied: absolute path, a .ttf, and still present.
-      case "$f" in /*.ttf) if [ -f "$f" ]; then rm -f "$f"; ok "Removed font $f"; fi ;; esac
+      # Only files install.sh copied: absolute path, a .ttf or .otf, and still present.
+      case "$f" in /*.ttf|/*.otf) if [ -f "$f" ]; then rm -f "$f"; ok "Removed font $f"; fi ;; esac
     done < "$FONT_MANIFEST"
   fi
   if [ -f "$GHOSTTY_MARK" ]; then

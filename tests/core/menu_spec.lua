@@ -83,7 +83,7 @@ describe("core.menu", function()
 		assert.matches("herdr detail", text)
 		menu.close()
 	end)
-	it("cycles the Font row through its three values (and back) and the Animations row on/off", function()
+	it("cycles the Font row through its values (and back) and the Animations row on/off", function()
 		local font = require("core.font")
 		local orig_apply = font.apply
 		local applied = {}
@@ -107,12 +107,17 @@ describe("core.menu", function()
 		assert.are.equal("FiraCode Nerd Font", settings.get("font_family"))
 		menu.cycle(1)
 		assert.are.equal("Maple Mono NF", settings.get("font_family"))
+		menu.cycle(1)
+		assert.are.equal("Monaspace Neon NF", settings.get("font_family"))
 		menu.cycle(1) -- wraps
 		assert.are.equal("terminal", settings.get("font_family"))
 		menu.cycle(-1) -- backwards wraps
-		assert.are.equal("Maple Mono NF", settings.get("font_family"))
-		assert.are.same({ "FiraCode Nerd Font", "Maple Mono NF", "terminal", "Maple Mono NF" }, applied)
-		menu.move(1) -- the Animations row follows Font
+		assert.are.equal("Monaspace Neon NF", settings.get("font_family"))
+		assert.are.same(
+			{ "FiraCode Nerd Font", "Maple Mono NF", "Monaspace Neon NF", "terminal", "Monaspace Neon NF" },
+			applied
+		)
+		menu.move(2) -- Font, Italic font, Animations
 		assert.is_false(settings.get("animations"))
 		menu.cycle(1)
 		assert.is_true(settings.get("animations"))

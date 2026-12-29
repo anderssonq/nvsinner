@@ -1,6 +1,6 @@
 -- ─── Font family (the :NvSinnerMenu "Font" row) ──────────────────────────────
--- Switches the editor font between the two families NvSinner bundles in fonts/
--- ("FiraCode Nerd Font", "Maple Mono NF"); "terminal" (the default) means
+-- Switches the editor font between the families NvSinner bundles in fonts/
+-- ("FiraCode Nerd Font", "Maple Mono NF", "Monaspace Neon NF"); "terminal" (the default) means
 -- NvSinner leaves the font alone and nothing is written or spawned.
 --
 --   * Ghostty ($TERM_PROGRAM == "ghostty" or $GHOSTTY_RESOURCES_DIR; both
@@ -14,13 +14,20 @@
 --   * Neovide (vim.g.neovide): 'guifont', live.
 --   * Any other terminal: one INFO notice, no process spawned.
 --
+-- The "Italic font" row (M.ITALICS) gives italics their own family, so comments
+-- can use a handwritten face while code keeps the main one. It is Ghostty's
+-- `font-family-italic` / `font-family-bold-italic`; Neovide's guifont has no
+-- equivalent, so there it only shows a notice. It works with "terminal" too.
+--
 -- Test seams (every process call and path goes through these, so specs never
 -- touch the real Ghostty config or run osascript): M._run (async runner),
 -- M._config_home / M._home (path bases), M._getenv, M._is_mac.
 
 local M = {}
 
-M.FAMILIES = { "terminal", "FiraCode Nerd Font", "Maple Mono NF" }
+M.FAMILIES = { "terminal", "FiraCode Nerd Font", "Maple Mono NF", "Monaspace Neon NF" }
+-- "match" = italics follow the main family (nothing extra is written).
+M.ITALICS = { "match", "Monaspace Radon NF", "Maple Mono NF" }
 
 function M.valid(family)
 	return vim.tbl_contains(M.FAMILIES, family)
@@ -124,15 +131,25 @@ end
 
 -- Pure: the owned file's content. "terminal" → empty (Ghostty falls back to
 -- its own config). The reset line makes the family REPLACE a user-set
--- `font-family` instead of being appended as a fallback.
-function M.render(family)
-	if family == "terminal" or family == nil then
-		return ""
+-- `font-family` instead of being appended as a fallback. `italic` (optional)
+-- adds the same reset + family pair for the two italic faces.
+function M.render(family, italic)
+	local out = ""
+	if family ~= "terminal" and family ~= nil then
+		if not M.valid(family) then
+			return nil
+		end
+		out = string.format('font-family = ""\nfont-family = "%s"\n', family)
 	end
-	if not M.valid(family) then
-		return nil
+	if italic ~= nil and italic ~= "match" then
+		if not vim.tbl_contains(M.ITALICS, italic) then
+			return nil
+		end
+		for _, key in ipairs({ "font-family-italic", "font-family-bold-italic" }) do
+			out = out .. string.format('%s = ""\n%s = "%s"\n', key, key, italic)
+		end
 	end
-	return string.format('font-family = ""\nfont-family = "%s"\n', family)
+	return out
 end
 
 -- Pure: the AppleScript that asks Ghostty to reload its config.
@@ -144,8 +161,8 @@ local function notify(msg, level)
 	vim.notify(msg, level or vim.log.levels.INFO, { title = "NvSinner · Font" })
 end
 
-local function write_owned(family)
-	local content = M.render(family)
+local function write_owned(family, italic)
+	local content = M.render(family, italic)
 	if content == nil then
 		return false, "unknown font family"
 	end
@@ -160,8 +177,8 @@ local function write_owned(family)
 	return true
 end
 
-local function apply_ghostty(family)
-	local ok, err = write_owned(family)
+local function apply_ghostty(family, italic)
+	local ok, err = write_owned(family, italic)
 	if not ok then
 		notify("Could not write " .. M.owned_file() .. ": " .. tostring(err), vim.log.levels.WARN)
 		return
@@ -178,6 +195,9 @@ local function apply_ghostty(family)
 		return
 	end
 	local label = family == "terminal" and "the terminal's own font" or family
+	if italic ~= nil and italic ~= "match" then
+		label = label .. " + " .. italic .. " italics"
+	end
 	if not M._is_mac() then
 		notify(label .. ": reload the Ghostty config to apply it (applies to all Ghostty windows).")
 		return
@@ -218,8 +238,9 @@ local function set_neovide(family)
 	vim.o.guifont = neovide_font(family)
 end
 
--- Apply a family live (called by core/settings on every change).
-function M.apply(family)
+-- Apply a family live (called by core/settings on every change). `italic` is the
+-- persisted italic family: the owned file always holds the whole font state.
+function M.apply(family, italic)
 	if family ~= "terminal" and not M.valid(family) then
 		notify("unknown font family " .. vim.inspect(family) .. "; nothing changed", vim.log.levels.WARN)
 		return
@@ -227,9 +248,22 @@ function M.apply(family)
 	if is_neovide() then
 		set_neovide(family)
 	elseif is_ghostty() then
-		apply_ghostty(family)
+		apply_ghostty(family, italic)
 	else
 		notify("font settings apply to Ghostty and Neovide only")
+	end
+end
+
+-- Apply an italic family live (the "Italic font" row), keeping the main family.
+function M.apply_italic(family, italic)
+	if not vim.tbl_contains(M.ITALICS, italic) then
+		notify("unknown italic family " .. vim.inspect(italic) .. "; nothing changed", vim.log.levels.WARN)
+		return
+	end
+	if is_ghostty() and not is_neovide() then
+		apply_ghostty(family, italic)
+	else
+		notify("the italic font applies to Ghostty only")
 	end
 end
 

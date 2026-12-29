@@ -48,6 +48,8 @@ require("core.keymaps")
 require("core.autoreload")
 require("core.ai-edits") -- underline AI-written lines after a disk reload, until the user takes over
 require("core.ui-touch")
+require("core.mode-tint") -- current line + number take the mode's accent (after ui-touch: both write CursorLine)
+require("core.yank-flash") -- brief accent wash over yanked text (and put text on 0.13+)
 require("core.copy-on-select") -- herdr-style: a mouse selection is copied to the system clipboard on release
 require("core.neotree-hover") -- mouse-hover row wash on neo-tree rows (driven from ui-touch's <MouseMove>)
 require("core.filebadge") -- native per-window file badge (winbar): focus dot + filename (+ "Open view" chip on markdown)

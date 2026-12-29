@@ -69,16 +69,17 @@ nvim --headless "+MasonInstall solargraph" +qa
 
 ## 5. Install the bundled Nerd Fonts  [automatic copy + manual selection]
 
-`fonts/` ships two families: **FiraCode Nerd Font** and **Maple Mono NF**
-(Maple Mono v7.9 NF unhinted build; its license is `fonts/OFL.txt`).
-`install.sh` copies every `fonts/*.ttf` into `~/Library/Fonts` (macOS) or
+`fonts/` ships **FiraCode Nerd Font**, **Maple Mono NF** (v7.9 NF unhinted
+build, license `fonts/OFL.txt`) and **Monaspace** NF v1.400 (*Neon* as a main
+family, *Radon* for italics; license `fonts/OFL-Monaspace.txt`).
+`install.sh` copies every `fonts/*.ttf` and `*.otf` into `~/Library/Fonts` (macOS) or
 `~/.local/share/fonts` + `fc-cache -f` (Linux). It skips files already present
 and records only what it copied, so `uninstall.sh` removes exactly those.
 From a clone, by hand:
 
 ```bash
-cp fonts/*.ttf ~/Library/Fonts/                              # macOS
-# Linux: cp fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f
+cp fonts/*.[to]tf ~/Library/Fonts/                              # macOS
+# Linux: cp fonts/*.[to]tf ~/.local/share/fonts/ && fc-cache -f
 ```
 
 Then pick the font. Either set your terminal's font to **"FiraCode Nerd
@@ -161,7 +162,7 @@ Code (`claude`).
 | `git` | lazy.nvim plugin fetch |
 | `ripgrep` | Telescope live grep |
 | Node **20+** | JS/TS/Vue language servers, `prettier` / `eslint_d` |
-| A **Nerd Font** | icons (FiraCode Nerd Font and Maple Mono NF are bundled in `fonts/`) |
+| A **Nerd Font** | icons (FiraCode, Maple Mono and Monaspace are bundled in `fonts/`) |
 | `eslint_d`, `prettier`, `stylua`, `shfmt` | none-ls formatting/linting (auto-installed via Mason on first boot) |
 | an AI CLI, e.g. `claude` | AI terminal column (optional) |
 
@@ -295,15 +296,15 @@ or `:Lazy`.
 
 ### Icons render as boxes or question marks
 
-Your terminal is not using a Nerd Font. NvSinner bundles two in `fonts/`
-(FiraCode Nerd Font, Maple Mono NF) — install one and select it in your
+Your terminal is not using a Nerd Font. NvSinner bundles three in `fonts/`
+(FiraCode Nerd Font, Maple Mono NF, Monaspace Neon NF) — install one and select it in your
 terminal's profile:
 
 ```bash
 # macOS
-cp fonts/*.ttf ~/Library/Fonts/
+cp fonts/*.[to]tf ~/Library/Fonts/
 # Linux
-cp fonts/*.ttf ~/.local/share/fonts/ && fc-cache -f
+cp fonts/*.[to]tf ~/.local/share/fonts/ && fc-cache -f
 ```
 
 A font cannot be probed from inside Neovim, so `:checkhealth nvsinner` reports
