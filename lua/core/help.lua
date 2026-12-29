@@ -7,7 +7,7 @@
 --
 -- The list is built on every open by scanning nvim_get_commands() for names
 -- starting with "NvSinner" (their `definition` carries the desc for Lua
--- commands — verified empirically), so future commands show up here without
+-- commands on 0.12; 0.13 moved it to `desc`), so future commands show up here without
 -- touching this file; EXTRAS appends non-command entry points (:checkhealth
 -- nvsinner). DESCS overrides a discovered desc where a keymap hint helps.
 -- Styling reuses the NvMenu* groups (re-declared so the module stands alone).
@@ -130,7 +130,7 @@ function M.refresh()
 			-- <...> keycodes for Lua commands (raw <e2><80>… bytes in the
 			-- modal); strtrans() changing the string is the corruption tell —
 			-- fall back to blank rather than render garbage.
-			local desc = DESCS[name] or def.definition or ""
+			local desc = DESCS[name] or def.desc or def.definition or ""
 			if vim.fn.strtrans(desc) ~= desc then
 				desc = ""
 			end

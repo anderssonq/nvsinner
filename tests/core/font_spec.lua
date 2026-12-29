@@ -334,6 +334,9 @@ describe("bundled fonts", function()
 
 	it("health names the bundled families", function()
 		vim.cmd("checkhealth nvsinner")
+		vim.wait(5000, function() -- asynchronous since Neovim 0.13
+			return vim.fn.search("Monaspace Neon NF", "nw") > 0
+		end, 20)
 		local text = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
 		assert.matches("FiraCode Nerd Font", text, nil, true)
 		assert.matches("Maple Mono NF", text, nil, true)
