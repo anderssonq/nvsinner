@@ -407,12 +407,13 @@ lua/core/version.lua           Once-per-session update check (dashboard footer +
 lua/core/image-open.lua        Image files paint inline, Quick Look fallback
 lua/core/minimap.lua           Code minimap pane (:NvSinnerMinimap, <leader>xn) — braille overview + click to jump
 lua/core/copy-on-select.lua    herdr-style copy on select: a mouse selection lands in the clipboard on release
-lua/core/font.lua              Font and italic font (:NvSinnerMenu rows): Ghostty include file + reload_config, Neovide guifont
+lua/core/font.lua              Font, italic font and cursor trail (:NvSinnerMenu rows): Ghostty include file + reload_config, Neovide guifont
 lua/core/slide.lua             Panel slide-in for neo-tree / AI columns / terminals (off with the Animations setting)
 lua/core/wallpaper.lua         Dashboard wallpaper (:NvSinnerWallpaper on|off) — pure-Lua image painted behind alpha
 lua/plugins/<category>/*.lua   One plugin per file; grouped by category folder
 settings/prompts.json          The prompt library (committed, hand-editable)
 fonts/                         Bundled Nerd Fonts (FiraCode, Maple Mono, Monaspace) + their OFL licenses
+assets/shaders/                Ghostty cursor-trail shader (MIT, third-party) for the Cursor trail row
 tests/                         Plenary busted suite (make test)
 CLAUDE.md                      Technical notes for AI agents working on this repo
 NVSINNER.md                    The distro plan + status log

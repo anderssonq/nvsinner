@@ -163,6 +163,18 @@ describe("core.font", function()
 		assert.are.equal(2, #calls)
 	end)
 
+	it("the cursor trail adds the bundled shader after the fonts, only when on", function()
+		local shader = font.shader()
+		assert.are.equal(1, vim.fn.filereadable(shader))
+		assert.are.equal("/", shader:sub(1, 1), "Ghostty resolves a relative path against its own config")
+		assert.are.equal('custom-shader = ?"' .. shader .. '"\n', font.render("terminal", "match", true))
+		assert.are.equal(
+			font.render("Maple Mono NF") .. font.render("terminal", "match", true),
+			font.render("Maple Mono NF", "match", true)
+		)
+		assert.are.equal("", font.render("terminal", "match", false))
+	end)
+
 	it("refuses an unknown italic family (no key injection)", function()
 		include_config()
 		local evil = 'x"\ncommand = /bin/sh'

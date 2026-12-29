@@ -2303,9 +2303,10 @@ built-ins. Don't reintroduce them without asking.
 
 ## Font family — `font.lua` (NOT required from `init.lua`)
 
-Behind three `:NvSinnerMenu` rows: *Italic font* (`italic_family`: `"match"`
-default | `core.font.ITALICS`; Ghostty only, written to the owned file, which always
-holds the whole font state), *Font* (`font_family`: `"terminal"` default | the bundled
+Behind four `:NvSinnerMenu` rows: *Italic font* (`italic_family`: `"match"`
+default | `core.font.ITALICS`), *Cursor trail* (`cursor_trail`, default off; both
+Ghostty only, both written to the owned file, which always holds the whole
+state), *Font* (`font_family`: `"terminal"` default | the bundled
 families, both in `fonts/`; the one list is `core.font.FAMILIES`, which the menu
 row reads — `M.valid()` refuses anything else in `apply()` and `render()`, so a
 hand-edited JSON value can never inject Ghostty keys) and
@@ -2338,6 +2339,9 @@ INCLUDING file — and compared with `owned_file()`; commented lines ignored) it
   The live reload re-fonting already-open surfaces is a manual check.
 - **Italic font**: `font-family-italic` and `font-family-bold-italic`, each with a
   reset line. Neovide's `guifont` has no equivalent, so there it is a notice.
+- **Cursor trail**: `custom-shader = ?"<absolute path>"` to the bundled
+  `assets/shaders/cursor_warp.glsl` (MIT, third-party, kept unmodified). The GPU
+  draws it. The `?` keeps Ghostty quiet once NvSinner is uninstalled.
 - **Animations** has no module: the applier sets `vim.g.minianimate_disable =
   true` (off) and records `vim.g.nvsinner_animations_off_by_menu`; on clears the
   flag ONLY when NvSinner set it, so a user's own `minianimate_disable = true`

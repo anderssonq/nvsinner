@@ -77,6 +77,7 @@ local ITEMS = {
 	{ key = "animations", label = "Animations", values = { false, true }, show = bool_show("on", "off") },
 	{ key = "mode_tint", label = "Mode tint", values = { false, true }, show = bool_show("on", "off") },
 	{ key = "yank_flash", label = "Yank flash", values = { false, true }, show = bool_show("on", "off") },
+	{ key = "cursor_trail", label = "Cursor trail", values = { false, true }, show = bool_show("on", "off") },
 	{ key = "image_preview", label = "Image preview", values = { "inline", "quicklook" } },
 	-- herdr reporting: no-op unless herdr (a server pane, or the Herdr app's
 	-- herdr-core terminal) owns this terminal; "herdr detail" applies to a
